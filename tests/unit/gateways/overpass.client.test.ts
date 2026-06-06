@@ -15,6 +15,12 @@ describe("buildOverpassQuery", () => {
     expect(q).toContain('"amenity"="coworking_space"');
     expect(q).toContain("out center tags");
   });
+
+  it('includes shop=coffee and cuisine~coffee_shop filters', () => {
+    const q = buildOverpassQuery(BBOX);
+    expect(q).toContain('"shop"="coffee"');
+    expect(q).toContain('"cuisine"~"coffee_shop"');
+  });
 });
 
 describe("OverpassClient", () => {

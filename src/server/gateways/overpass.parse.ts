@@ -36,7 +36,14 @@ export function parseOverpassJSON(json: unknown): OverpassPlace[] {
     const lat = el.lat ?? el.center?.lat;
     const lon = el.lon ?? el.center?.lon;
     if (typeof lat !== "number" || typeof lon !== "number") continue;
-    const amenity = AMENITY_MAP[el.tags?.amenity ?? ""] ?? "other";
+    const tags = el.tags ?? {};
+    const amenity: Spot["amenity"] =
+      AMENITY_MAP[tags.amenity ?? ""] ??
+      (tags.shop === "coffee"
+        ? "cafe"
+        : tags.amenity === "restaurant" && /coffee/.test(tags.cuisine ?? "")
+          ? "cafe"
+          : "other");
     places.push({
       osmId: el.id,
       osmType: el.type,
@@ -44,7 +51,7 @@ export function parseOverpassJSON(json: unknown): OverpassPlace[] {
       lat,
       lon,
       amenity,
-      address: el.tags?.["addr:street"] ?? null,
+      address: tags["addr:street"] ?? null,
     });
   }
   return places;

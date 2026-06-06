@@ -33,6 +33,20 @@
       "type": "way",
       "id": 777888999,
       "tags": { "amenity": "cafe", "name": "No Center Cafe" }
+    },
+    {
+      "type": "node",
+      "id": 222333444,
+      "lat": 14.6031,
+      "lon": 120.9866,
+      "tags": { "shop": "coffee", "name": "Beans & Pages" }
+    },
+    {
+      "type": "node",
+      "id": 333444555,
+      "lat": 14.6042,
+      "lon": 120.9871,
+      "tags": { "amenity": "restaurant", "cuisine": "coffee_shop", "name": "Brew Bistro" }
     }
   ]
 }

@@ -12,6 +12,10 @@ export function buildOverpassQuery(bbox: Bbox): string {
     `  way["amenity"~"^(cafe|library)$"]${b};`,
     `  node["amenity"="coworking_space"]${b};`,
     `  way["amenity"="coworking_space"]${b};`,
+    `  node["shop"="coffee"]${b};`,
+    `  way["shop"="coffee"]${b};`,
+    `  node["amenity"="restaurant"]["cuisine"~"coffee_shop"]${b};`,
+    `  way["amenity"="restaurant"]["cuisine"~"coffee_shop"]${b};`,
     ");",
     "out center tags;",
   ].join("\n");

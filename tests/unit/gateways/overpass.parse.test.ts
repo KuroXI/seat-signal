@@ -46,4 +46,18 @@ describe("parseOverpassJSON", () => {
   it("tolerates missing elements key", () => {
     expect(parseOverpassJSON({})).toEqual([]);
   });
+
+  it("parses a shop=coffee node as amenity cafe", () => {
+    const place = places.find((p) => p.osmId === 222333444);
+    expect(place).toBeDefined();
+    expect(place?.amenity).toBe("cafe");
+    expect(place?.name).toBe("Beans & Pages");
+  });
+
+  it("parses a restaurant with cuisine=coffee_shop as amenity cafe", () => {
+    const place = places.find((p) => p.osmId === 333444555);
+    expect(place).toBeDefined();
+    expect(place?.amenity).toBe("cafe");
+    expect(place?.name).toBe("Brew Bistro");
+  });
 });
