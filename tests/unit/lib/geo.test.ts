@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { haversineMeters, snapBboxToTileGrid, tileKeysForBbox } from "@/lib/geo";
+import { haversineMeters, snapBboxToTileGrid, sortByDistance, tileKeysForBbox } from "@/lib/geo";
 
 describe("haversineMeters", () => {
   it("zero distance for identical points", () => {
@@ -63,5 +63,17 @@ describe("tileKeysForBbox", () => {
     expect(() =>
       tileKeysForBbox({ south: -90, west: -180, north: 90, east: 180 }),
     ).toThrow(/too large/);
+  });
+});
+
+describe("sortByDistance", () => {
+  it("sorts nearest-first without mutating input", () => {
+    const items = [
+      { id: "far", lat: 14.7, lon: 121.1 },
+      { id: "near", lat: 14.601, lon: 120.985 },
+    ];
+    const sorted = sortByDistance(items, { lat: 14.6, lon: 120.984 });
+    expect(sorted.map((i) => i.id)).toEqual(["near", "far"]);
+    expect(items.map((i) => i.id)).toEqual(["far", "near"]);
   });
 });

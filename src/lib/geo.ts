@@ -45,6 +45,17 @@ export function tileKey(south: number, west: number): string {
   return `${Number(south.toFixed(2))}:${Number(west.toFixed(2))}`;
 }
 
+export function sortByDistance<T extends { lat: number; lon: number }>(
+  items: readonly T[],
+  origin: { lat: number; lon: number },
+): T[] {
+  return [...items].sort(
+    (a, b) =>
+      haversineMeters(origin.lat, origin.lon, a.lat, a.lon) -
+      haversineMeters(origin.lat, origin.lon, b.lat, b.lon),
+  );
+}
+
 export function tileKeysForBbox(bbox: Bbox): string[] {
   const snapped = snapBboxToTileGrid(bbox);
 

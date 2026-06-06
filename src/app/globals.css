@@ -10,6 +10,17 @@
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --color-cafe-bg: #faf6f0;
+  --color-cafe-surface: #fffdf9;
+  --color-cafe-border: #e8ddcc;
+  --color-cafe-ink: #3d2c1e;
+  --color-cafe-muted: #a08c72;
+  --color-cafe-faint: #b8a68e;
+  --color-cafe-primary: #8c5a3a;
+  --color-cafe-sage: #7a9a65;
+  --color-cafe-amber: #c9a24b;
+  --color-cafe-terracotta: #b5543d;
+  --color-cafe-chip: #f0e9dc;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -20,7 +31,7 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--color-cafe-bg);
+  color: var(--color-cafe-ink);
   font-family: Arial, Helvetica, sans-serif;
 }

@@ -11,3 +11,4 @@ export const MAX_REPORTS_PER_IP_PER_HOUR = 50;
 export const MAX_USER_SPOTS_PER_IP_PER_HOUR = 3;
 export const PROXIMITY_LIMIT_M = 500;
 export const SPOT_DEDUPE_RADIUS_M = 30;
+export const FRESHNESS_GREY_MIN = 60; // status pill greys out past this

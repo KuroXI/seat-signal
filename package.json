@@ -22,17 +22,21 @@
     "@trpc/react-query": "^11.17.0",
     "@trpc/server": "^11.17.0",
     "drizzle-orm": "^0.45.2",
+    "leaflet": "^1.9.4",
     "next": "16.2.7",
     "react": "19.2.4",
     "react-dom": "19.2.4",
+    "react-leaflet": "^5.0.0",
     "server-only": "^0.0.1",
     "superjson": "^2.2.6",
-    "zod": "^4.4.3"
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.4.16",
     "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4",
+    "@types/leaflet": "^1.9.21",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
