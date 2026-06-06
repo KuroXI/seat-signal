@@ -37,6 +37,9 @@ Out of scope for MVP (documented upgrade paths): accounts, busiest-hours analyti
 | Spot data | On-demand seeding from OSM Overpass API + user-added spots |
 | Freshness | Polling — TanStack Query `refetchInterval: 60_000`, paused in background tabs. No SSE/WebSockets/webhooks |
 | Tests | Vitest (unit + integration) + Playwright (E2E), written alongside each implementation step |
+| Runtime/PM | **Bun** — package manager + script runner (`bun install`, `bun run dev/build/test`). Vitest stays the unit-test runner (richer mocking/fixtures than `bun test`); Vercel builds Next.js normally |
+| Lint/format | **Biome** — replaces ESLint + Prettier. Single `biome.json`; layering import guard (no client imports of `server/`) enforced via Biome lint rules where supported, `import "server-only"` as the hard backstop |
+| Execution tooling | Hybrid: superpowers writing-plans produces the plan; **Smithers** (smithers-orchestrator, runs on Bun) pilots execution of early phases with review/approval gates; fall back to superpowers execution if friction |
 
 ## Server architecture (OOP)
 
@@ -144,7 +147,7 @@ src/
 - **Unit (Vitest):** `computeStatus` fixtures (conflicts, near-expiry vs fresh, ties → conservative); geo math; Overpass parser vs saved fixture; `OverpassClient` with fake `fetchFn`; services with mocked repos + fixed clock.
 - **Integration (Vitest + real Postgres — Docker local / Neon branch CI):** repository bbox edges, 90-min cutoff, upsert dedupe, rate-limit counts, cascade delete; migration smoke.
 - **E2E (Playwright, Overpass mocked via route interception):** map loads; seed flow; check-in flow incl. optimistic update; cooldown; detail + share + meta tags; geolocation grant/deny.
-- Commands: `npm test`, `npm run test:integration`, `npm run test:e2e`.
+- Commands: `bun run test` (vitest), `bun run test:integration`, `bun run test:e2e` (playwright); `bun run lint` / `bun run format` (biome check/format).
 
 ## Env + deploy
 
@@ -154,7 +157,7 @@ Deploy: Neon project → drizzle-kit migrate → Vercel import + env vars + WAF 
 
 ## Build order
 
-1. Scaffold (create-next-app TS/Tailwind/src + all deps + test configs + env.ts)
+1. Scaffold (`bun create next-app` TS/Tailwind/src + all deps via `bun add` + Biome config + test configs + env.ts; remove ESLint defaults)
 2. DB layer (schema, neon-http client, migrate)
 3. tRPC plumbing + OOP skeleton (composition root, health procedure E2E)
 4. Pure domain test-first (status.ts, geo.ts)
@@ -186,3 +189,7 @@ Deploy: Neon project → drizzle-kit migrate → Vercel import + env vars + WAF 
 | Home layout (desktop) | Full-bleed map + floating list panel | User-selected via visual companion |
 | Check-in input | Segmented rows + Submit | User-selected via visual companion |
 | Map fallback | localStorage last-position → Manila | User-selected |
+| Runtime/PM | Bun | User-requested; fast installs/scripts |
+| Lint/format | Biome | User-requested; single tool replaces ESLint+Prettier |
+| Unit runner | Vitest (via bun run), not bun test | Richer mocking/fixtures; bun is runner not test framework here |
+| Execution | Hybrid: superpowers plan → Smithers pilot phases 1–3 | Durable runs + approval gates; zero-rework fallback to superpowers |
