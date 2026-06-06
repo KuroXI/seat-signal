@@ -31,6 +31,16 @@ describe("snapBboxToTileGrid", () => {
     const b = { south: 14.6, west: 120.95, north: 14.65, east: 121.0 };
     expect(snapBboxToTileGrid(b)).toEqual(b);
   });
+
+  it("aligned bbox with float-hostile values is unchanged (0.15 is not IEEE-exact)", () => {
+    const b = { south: 0.15, west: 0.3, north: 0.2, east: 0.35 };
+    expect(snapBboxToTileGrid(b)).toEqual(b);
+  });
+
+  it("aligned negative-coordinate bbox (Melbourne) is unchanged", () => {
+    const b = { south: -37.85, west: 144.9, north: -37.8, east: 144.95 };
+    expect(snapBboxToTileGrid(b)).toEqual(b);
+  });
 });
 
 describe("tileKeysForBbox", () => {
@@ -47,5 +57,11 @@ describe("tileKeysForBbox", () => {
     expect(keys.sort()).toEqual(
       ["14.6:120.95", "14.6:121", "14.65:120.95", "14.65:121"].sort(),
     );
+  });
+
+  it("throws on absurdly large bboxes instead of generating millions of keys", () => {
+    expect(() =>
+      tileKeysForBbox({ south: -90, west: -180, north: 90, east: 180 }),
+    ).toThrow(/too large/);
   });
 });

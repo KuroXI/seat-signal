@@ -19,12 +19,16 @@ export function haversineMeters(
   return 2 * EARTH_RADIUS_M * Math.asin(Math.sqrt(a));
 }
 
-// Round to the grid without floating-point drift (0.05° steps → 2 decimals is safe).
+// ~34% of 0.05° multiples are not IEEE-754 exact (e.g. 0.15/0.05 = 2.9999…),
+// so canonicalize the ratio to 9 decimals before flooring/ceiling.
+function gridSteps(value: number): number {
+  return Math.round((value / TILE_GRID_DEG) * 1e9) / 1e9;
+}
 function snapDown(value: number): number {
-  return Number((Math.floor(value / TILE_GRID_DEG) * TILE_GRID_DEG).toFixed(2));
+  return Number((Math.floor(gridSteps(value)) * TILE_GRID_DEG).toFixed(2));
 }
 function snapUp(value: number): number {
-  return Number((Math.ceil(value / TILE_GRID_DEG) * TILE_GRID_DEG).toFixed(2));
+  return Number((Math.ceil(gridSteps(value)) * TILE_GRID_DEG).toFixed(2));
 }
 
 export function snapBboxToTileGrid(bbox: Bbox): Bbox {
@@ -43,15 +47,26 @@ export function tileKey(south: number, west: number): string {
 
 export function tileKeysForBbox(bbox: Bbox): string[] {
   const snapped = snapBboxToTileGrid(bbox);
+
+  // Generous for zoom>=13 viewports; protects against unguarded callers.
+  const MAX_TILE_KEYS = 1000;
+  const latCount = Math.round((snapped.north - snapped.south) / TILE_GRID_DEG);
+  const lonCount = Math.round((snapped.east - snapped.west) / TILE_GRID_DEG);
+  if (latCount * lonCount > MAX_TILE_KEYS) {
+    throw new Error(
+      `tileKeysForBbox: bbox too large (${latCount * lonCount} tiles)`,
+    );
+  }
+
   const keys: string[] = [];
   for (
     let s = snapped.south;
-    s < snapped.north - 1e-9;
+    s < snapped.north - 1e-9; // - 1e-9 guards against float comparison overshoot at the north boundary
     s = Number((s + TILE_GRID_DEG).toFixed(2))
   ) {
     for (
       let w = snapped.west;
-      w < snapped.east - 1e-9;
+      w < snapped.east - 1e-9; // - 1e-9 guards against float comparison overshoot at the east boundary
       w = Number((w + TILE_GRID_DEG).toFixed(2))
     ) {
       keys.push(tileKey(s, w));
