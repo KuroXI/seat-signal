@@ -1,4 +1,4 @@
-import { and, eq, gte, lte } from "drizzle-orm";
+import { and, count, eq, gte, lte } from "drizzle-orm";
 import type { Bbox } from "@/lib/geo";
 // import type only — the value module is server-only-guarded and would crash Vitest.
 import type { Database } from "@/server/db";
@@ -40,5 +40,19 @@ export class SpotRepository {
       .onConflictDoNothing({ target: [spots.osmType, spots.osmId] })
       .returning({ id: spots.id });
     return inserted.length;
+  }
+
+  async insertOne(row: NewSpot): Promise<Spot> {
+    const rows = await this.db.insert(spots).values(row).returning();
+    // biome-ignore lint/style/noNonNullAssertion: insert returning always yields one row
+    return rows[0]!;
+  }
+
+  async countUserSpotsForIpSince(ipHash: string, since: Date): Promise<number> {
+    const rows = await this.db
+      .select({ value: count() })
+      .from(spots)
+      .where(and(eq(spots.createdIpHash, ipHash), gte(spots.createdAt, since)));
+    return rows[0]?.value ?? 0;
   }
 }

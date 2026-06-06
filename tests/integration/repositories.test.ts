@@ -106,4 +106,30 @@ describe.skipIf(!url)("repositories (integration)", () => {
     await tileRepo.markSeeded(["14.6:120.95"], new Date(NOW.getTime() - 25 * 3_600_000));
     expect(await tileRepo.findFreshKeys(["14.6:120.95"], NOW)).toEqual([]);
   });
+
+  it("insert + findRecentForSpot + counters", async () => {
+    const spot = (await spotRepo.findWithinBounds({ south: 14.0, west: 120.0, north: 15.0, east: 122.0 }, 1))[0];
+    // biome-ignore lint/style/noNonNullAssertion: seeded in earlier test
+    const spotId = spot!.id;
+    const inserted = await reportRepo.insert({
+      spotId, seats: "empty", noise: "quiet", outlets: "yes",
+      deviceId: "dev-1", ipHash: "ip-1",
+    });
+    expect(inserted.id).toBeGreaterThan(0);
+    const recent = await reportRepo.findRecentForSpot(spotId, 50);
+    expect(recent[0]?.id).toBe(inserted.id); // newest first
+    expect(await reportRepo.countForSpotSince(spotId, new Date(NOW.getTime() - 3_600_000))).toBeGreaterThan(0);
+    expect(await reportRepo.countForIpSince("ip-1", new Date(NOW.getTime() - 3_600_000))).toBe(1);
+    const latest = await reportRepo.findLatestForDeviceAtSpot("dev-1", spotId);
+    expect(latest?.id).toBe(inserted.id);
+  });
+
+  it("countUserSpotsForIpSince counts only user spots by creator hash", async () => {
+    await spotRepo.insertOne({
+      source: "user", amenity: "other", name: "User Spot RL",
+      lat: 14.63, lon: 120.99, createdIpHash: "ip-rl",
+    });
+    expect(await spotRepo.countUserSpotsForIpSince("ip-rl", new Date(NOW.getTime() - 3_600_000))).toBe(1);
+    expect(await spotRepo.countUserSpotsForIpSince("ip-other", new Date(NOW.getTime() - 3_600_000))).toBe(0);
+  });
 });
