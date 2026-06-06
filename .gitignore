@@ -144,3 +144,20 @@ vite.config.ts.timestamp-*
 
 # Superpowers brainstorm sessions
 .superpowers/
+
+# Next.js / scaffold additions
+next-env.d.ts
+.vercel
+*.pem
+/build
+
+# Local agent / runtime artifacts
+.claude/
+.smithers/
+smithers.db
+smithers.db-*
+
+# Playwright
+/test-results/
+/playwright-report/
+/playwright/.cache/
