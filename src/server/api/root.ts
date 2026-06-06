@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { spotsRouter } from "./routers/spots.router";
 import { createTRPCRouter, publicProcedure } from "./trpc";
 
 export const appRouter = createTRPCRouter({
@@ -7,6 +8,7 @@ export const appRouter = createTRPCRouter({
     const first = Array.isArray(result) ? result[0] : result.rows[0];
     return { ok: first?.ok === 1, time: new Date() };
   }),
+  spots: spotsRouter,
 });
 
 export type AppRouter = typeof appRouter;

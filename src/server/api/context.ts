@@ -1,9 +1,26 @@
 import { createHash } from "node:crypto";
 import { env } from "@/env";
 import { db } from "@/server/db";
+import { OverpassClient } from "@/server/gateways/overpass.client";
+import { ReportRepository } from "@/server/repositories/report.repository";
+import { SeededTileRepository } from "@/server/repositories/seeded-tile.repository";
+import { SpotRepository } from "@/server/repositories/spot.repository";
+import { SpotService } from "@/server/services/spot.service";
 
 function sha256(value: string): string {
   return createHash("sha256").update(value).digest("hex");
+}
+
+// Composition root: the whole object graph is wired here, per request.
+// The db handle is the only module-level singleton.
+export function buildServices() {
+  const spotRepo = new SpotRepository(db);
+  const reportRepo = new ReportRepository(db);
+  const tileRepo = new SeededTileRepository(db);
+  const overpass = new OverpassClient(env.OVERPASS_ENDPOINT);
+  return {
+    spots: new SpotService(spotRepo, reportRepo, tileRepo, overpass),
+  };
 }
 
 export async function createTRPCContext(opts: { headers: Headers }) {
@@ -13,8 +30,7 @@ export async function createTRPCContext(opts: { headers: Headers }) {
     db,
     ipHash: sha256(ip + env.IP_HASH_SALT),
     deviceId: opts.headers.get("x-device-id"),
-    // buildServices() composition root lands here in Plan 2 when the first
-    // service class exists.
+    services: buildServices(),
   };
 }
 
