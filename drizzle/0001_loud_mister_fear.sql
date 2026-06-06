@@ -1,0 +1,1 @@
+ALTER TABLE "spots" ADD COLUMN "created_ip_hash" text;

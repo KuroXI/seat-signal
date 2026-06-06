@@ -21,6 +21,7 @@ function spot(id: string, name: string): Spot {
     lat: 14.61,
     lon: 120.96,
     address: null,
+    createdIpHash: null,
     createdAt: new Date("2026-06-01T00:00:00Z"),
   };
 }

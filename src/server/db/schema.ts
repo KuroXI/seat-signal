@@ -35,6 +35,8 @@ export const spots = pgTable(
     lat: doublePrecision("lat").notNull(),
     lon: doublePrecision("lon").notNull(),
     address: text("address"),
+    // Salted hash of the creator's IP for user-added spots (rate limiting). Never serialized.
+    createdIpHash: text("created_ip_hash"),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

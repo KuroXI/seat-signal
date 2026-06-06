@@ -13,6 +13,7 @@ const SPOT: Spot = {
   lat: 14.5991,
   lon: 120.9839,
   address: "Taft Avenue",
+  createdIpHash: "secret-creator-hash",
   createdAt: new Date("2026-06-01T00:00:00Z"),
 };
 
@@ -49,5 +50,7 @@ describe("toSpotDTO", () => {
     expect(dto.osmId).toBeUndefined();
     expect(dto.osmType).toBeUndefined();
     expect(dto.createdAt).toBeUndefined();
+    expect(dto.createdIpHash).toBeUndefined();
+    expect(JSON.stringify(dto)).not.toContain("secret-creator-hash");
   });
 });
