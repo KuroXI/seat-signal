@@ -116,7 +116,8 @@ src/
 ## UI design (validated via visual companion)
 
 - **Visual style: Warm Café** — cream background (#faf6f0 family), espresso brown primary (#8c5a3a), sage green for positive status, rounded corners, soft warm shadows. Status colors: sage = empty seats, amber = half, terracotta = full, grey = no data.
-- **Home layout (mobile): split** — map ~55vh on top, list in a draggable bottom sheet expanding to full screen. Desktop: map left, list right. Map and list share one query via a Zustand `{bbox, zoom, userCoords}` store; selecting a list item pans the map, moving the map re-sorts the list.
+- **Home layout (mobile): split** — map ~55vh on top, list in a draggable bottom sheet expanding to full screen.
+- **Home layout (desktop ≥1024px): full-bleed map + floating panel** — map fills the window; semi-translucent list panel (~30% width) floats top-right with scrollable spot cards; floating logo chip top-left; hover a card highlights its pin. Check-in and add-spot sheets become centered modals on desktop. Map and list share one query via a Zustand `{bbox, zoom, userCoords}` store; selecting a list item pans the map, moving the map re-sorts the list.
 - **Check-in sheet: segmented rows** — bottom sheet with 3 segmented controls (seats / noise / outlets) pre-selected to the spot's current aggregated status (fallback when no status: half / moderate / yes) + explicit Submit button. 1–4 taps. Optimistic update patches both query caches; rollback + toast on error; client-side 2-min cooldown mirror in localStorage.
 - **Map fallback:** last viewed position persisted in localStorage; first-ever visit centers on **Manila, PH (14.5995, 120.9842)**. Geolocation requested only on RecenterButton tap; denied → dismissible banner, app fully usable.
 - **Leaflet SSR:** `dynamic(import, {ssr:false})` wrapper, CSS imported in client component, `leaflet-defaulticon-compatibility` for marker icons.
@@ -181,6 +182,7 @@ Deploy: Neon project → drizzle-kit migrate → Vercel import + env vars + WAF 
 | Seed trigger | Explicit client mutation | Never blocks the hot polled path on an 8s Overpass call |
 | Spot IDs | UUID | Non-enumerable shareable URLs |
 | Style | Warm Café | User-selected via visual companion |
-| Home layout | Split map + draggable sheet | User-selected via visual companion |
+| Home layout (mobile) | Split map + draggable sheet | User-selected via visual companion |
+| Home layout (desktop) | Full-bleed map + floating list panel | User-selected via visual companion |
 | Check-in input | Segmented rows + Submit | User-selected via visual companion |
 | Map fallback | localStorage last-position → Manila | User-selected |
