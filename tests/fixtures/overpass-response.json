@@ -1,0 +1,38 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API",
+  "elements": [
+    {
+      "type": "node",
+      "id": 1234567890,
+      "lat": 14.5991,
+      "lon": 120.9839,
+      "tags": { "amenity": "cafe", "name": "Kape Tala", "addr:street": "Taft Avenue" }
+    },
+    {
+      "type": "way",
+      "id": 987654321,
+      "center": { "lat": 14.6012, "lon": 120.989 },
+      "tags": { "amenity": "library", "name": "City Library Annex" }
+    },
+    {
+      "type": "node",
+      "id": 111222333,
+      "lat": 14.6005,
+      "lon": 120.9851,
+      "tags": { "amenity": "cafe" }
+    },
+    {
+      "type": "node",
+      "id": 444555666,
+      "lat": 14.6021,
+      "lon": 120.9877,
+      "tags": { "amenity": "coworking_space", "name": "HiveDesk Manila" }
+    },
+    {
+      "type": "way",
+      "id": 777888999,
+      "tags": { "amenity": "cafe", "name": "No Center Cafe" }
+    }
+  ]
+}
