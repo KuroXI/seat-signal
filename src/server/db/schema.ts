@@ -1,3 +1,4 @@
+import { isNotNull } from "drizzle-orm";
 import {
   bigint,
   bigserial,
@@ -26,7 +27,7 @@ export const spots = pgTable(
   "spots",
   {
     id: uuid("id").defaultRandom().primaryKey(),
-    osmId: bigint("osm_id", { mode: "number" }),
+    osmId: bigint("osm_id", { mode: "number" }), // OSM ids ~1e10 — safely below 2^53
     osmType: text("osm_type"),
     source: sourceEnum("source").notNull().default("osm"),
     amenity: amenityEnum("amenity").notNull().default("other"),
@@ -39,8 +40,12 @@ export const spots = pgTable(
       .defaultNow(),
   },
   (t) => [
-    index("spots_lat_lon_idx").on(t.lat, t.lon),
+    // NULL,NULL rows (user-added spots) never collide: Postgres UNIQUE treats NULLs
+    // as distinct. Do NOT "fix" with NULLS NOT DISTINCT — that would break user spots.
     uniqueIndex("spots_osm_unique").on(t.osmType, t.osmId),
+    // Composite btree serves lat-range + lon-filter; adequate at MVP scale.
+    // Revisit (PostGIS gist or two single-column indexes) if bbox scans slow down.
+    index("spots_lat_lon_idx").on(t.lat, t.lon),
   ],
 );
 
@@ -66,8 +71,12 @@ export const reports = pgTable(
   (t) => [
     index("reports_spot_created_idx").on(t.spotId, t.createdAt),
     index("reports_created_idx").on(t.createdAt),
-    index("reports_iphash_created_idx").on(t.ipHash, t.createdAt),
-    index("reports_device_created_idx").on(t.deviceId, t.createdAt),
+    index("reports_iphash_created_idx")
+      .on(t.ipHash, t.createdAt)
+      .where(isNotNull(t.ipHash)),
+    index("reports_device_created_idx")
+      .on(t.deviceId, t.createdAt)
+      .where(isNotNull(t.deviceId)),
   ],
 );
 
@@ -82,6 +91,7 @@ export const seededTiles = pgTable(
   },
   (t) => [
     uniqueIndex("seeded_tiles_key_unique").on(t.tileKey),
+    // Used by the daily cleanup cron to prune tiles older than the TTL.
     index("seeded_tiles_seeded_idx").on(t.seededAt),
   ],
 );
