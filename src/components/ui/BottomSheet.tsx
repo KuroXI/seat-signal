@@ -32,6 +32,9 @@ export function BottomSheet({ children }: { children: React.ReactNode }) {
             <DrawerPrimitive.Title className="sr-only">
               Nearby spots
             </DrawerPrimitive.Title>
+            <DrawerPrimitive.Description className="sr-only">
+              List of study spots near your current map view.
+            </DrawerPrimitive.Description>
             <button
               type="button"
               aria-label={expanded ? "Collapse list" : "Expand list"}

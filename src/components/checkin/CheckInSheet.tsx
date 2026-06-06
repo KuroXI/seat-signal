@@ -4,6 +4,7 @@ import Link from "next/link";
 import {
   Drawer,
   DrawerContent,
+  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
 } from "@/components/ui/drawer";
@@ -32,9 +33,14 @@ export function CheckInSheet({
       >
         <div className="mx-auto w-full max-w-md space-y-4 p-5">
           <DrawerHeader className="flex flex-row items-center justify-between gap-2 p-0 text-left">
-            <DrawerTitle className="font-bold text-cafe-ink">
-              {spot.name}
-            </DrawerTitle>
+            <div>
+              <DrawerTitle className="font-bold text-cafe-ink">
+                {spot.name}
+              </DrawerTitle>
+              <DrawerDescription className="sr-only">
+                Report current seats, noise, and outlets.
+              </DrawerDescription>
+            </div>
             {detailsHref ? (
               <Link
                 href={detailsHref}
