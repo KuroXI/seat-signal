@@ -35,3 +35,11 @@ test("mobile shows the bottom sheet", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByTestId("bottom-sheet")).toBeVisible();
 });
+
+test("add-spot button opens the add sheet", async ({ page }) => {
+  await page.goto("/");
+  const btn = page.getByTestId("add-spot-button");
+  await expect(btn).toBeVisible({ timeout: 20_000 });
+  await btn.dispatchEvent("click");
+  await expect(page.getByTestId("add-spot-sheet")).toBeVisible();
+});

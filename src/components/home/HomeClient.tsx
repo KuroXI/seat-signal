@@ -94,6 +94,19 @@ export function HomeClient() {
       {/* mobile: draggable bottom sheet (user-validated layout A) */}
       <BottomSheet>{list}</BottomSheet>
 
+      {/* floating add-spot button */}
+      {bbox !== null ? (
+        <button
+          type="button"
+          data-testid="add-spot-button"
+          aria-label="Add a study spot"
+          onClick={() => setAddingSpot(true)}
+          className="absolute left-3 bottom-[46vh] z-[1000] flex h-11 w-11 items-center justify-center rounded-full border border-cafe-border bg-cafe-surface text-cafe-primary text-xl font-bold shadow-md lg:bottom-6"
+        >
+          +
+        </button>
+      ) : null}
+
       {/* add-spot sheet */}
       {addingSpot ? (
         <AddSpotSheet
