@@ -15,6 +15,7 @@ export function SpotList({
   zoomedOut,
   origin,
   onSelect,
+  onAddSpot,
 }: {
   spots: SpotWithStatusDTO[];
   isLoading: boolean;
@@ -23,6 +24,7 @@ export function SpotList({
   zoomedOut: boolean;
   origin: { lat: number; lon: number } | null;
   onSelect: (id: string) => void;
+  onAddSpot?: () => void;
 }) {
   if (zoomedOut) {
     return (
@@ -49,10 +51,22 @@ export function SpotList({
         </p>
       ) : null}
       {sorted.length === 0 && !seeding ? (
-        <EmptyState
-          title="No spots here yet"
-          hint="Adding your own spot arrives in the next update"
-        />
+        <div>
+          <EmptyState
+            title="No spots here yet"
+            hint="Know a good study spot?"
+          />
+          {onAddSpot ? (
+            <button
+              type="button"
+              data-testid="add-spot-cta"
+              onClick={onAddSpot}
+              className="mx-auto block rounded-full bg-cafe-primary px-5 py-2 font-semibold text-cafe-surface text-sm"
+            >
+              + Add this spot
+            </button>
+          ) : null}
+        </div>
       ) : (
         sorted.map((s) => (
           <SpotListItem

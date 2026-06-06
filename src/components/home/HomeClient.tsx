@@ -2,9 +2,11 @@
 
 import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
+import { AddSpotSheet } from "@/components/checkin/AddSpotSheet";
 import { MapWrapper } from "@/components/map/MapWrapper";
 import { SpotList } from "@/components/spots/SpotList";
 import { BottomSheet } from "@/components/ui/BottomSheet";
+import { Toast } from "@/components/ui/Toast";
 import { clientEnv } from "@/env.client";
 import { useViewportSpots } from "@/hooks/useViewportSpots";
 import { useViewportStore } from "@/stores/viewport.store";
@@ -14,6 +16,11 @@ export function HomeClient() {
   const bbox = useViewportStore((s) => s.bbox);
   const userCoords = useViewportStore((s) => s.userCoords);
   const [geoDenied, setGeoDenied] = useState(false);
+  const [addingSpot, setAddingSpot] = useState(false);
+  const [toast, setToast] = useState<{
+    message: string;
+    tone: "success" | "error";
+  } | null>(null);
 
   // Prefer user coords when available; fall back to viewport center
   const origin =
@@ -21,6 +28,11 @@ export function HomeClient() {
     (bbox
       ? { lat: (bbox.south + bbox.north) / 2, lon: (bbox.west + bbox.east) / 2 }
       : null);
+
+  // Center for add-spot placement: bbox midpoint
+  const center = bbox
+    ? { lat: (bbox.south + bbox.north) / 2, lon: (bbox.west + bbox.east) / 2 }
+    : { lat: 0, lon: 0 };
 
   const router = useRouter();
   const onSelect = useCallback(
@@ -37,6 +49,7 @@ export function HomeClient() {
       zoomedOut={zoomedOut}
       origin={origin}
       onSelect={onSelect}
+      onAddSpot={() => setAddingSpot(true)}
     />
   );
 
@@ -80,6 +93,24 @@ export function HomeClient() {
 
       {/* mobile: draggable bottom sheet (user-validated layout A) */}
       <BottomSheet>{list}</BottomSheet>
+
+      {/* add-spot sheet */}
+      {addingSpot ? (
+        <AddSpotSheet
+          center={center}
+          onClose={() => setAddingSpot(false)}
+          onResult={(message, tone) => setToast({ message, tone })}
+        />
+      ) : null}
+
+      {/* toast */}
+      {toast ? (
+        <Toast
+          message={toast.message}
+          tone={toast.tone}
+          onDismiss={() => setToast(null)}
+        />
+      ) : null}
     </div>
   );
 }
