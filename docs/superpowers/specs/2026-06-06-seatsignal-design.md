@@ -124,7 +124,7 @@ src/
 - **Spot selection (amended 2026-06-07 via visual companion):** tapping a marker or list card does NOT navigate. Mobile: the check-in sheet opens over the map with a "Details →" link to `/spot/[id]`. Desktop: the floating panel drills into a **full detail view** ("← All spots" back, Share, status pills, inline check-in form, scrolling report history). The `/spot/[id]` page remains the share/SEO surface and the mobile deep view.
 - **Check-in form: segmented rows** — 3 segmented controls (seats / noise / outlets) pre-selected to the spot's current aggregated status (fallback when no status: half / moderate / yes) + explicit Submit button. 1–4 taps. One shared form component renders inside the mobile sheet, the desktop panel detail, and the detail page. Optimistic update patches both query caches; rollback + toast on error; client-side 2-min cooldown mirror in localStorage.
 - **Map fallback:** last viewed position persisted in localStorage; first-ever visit centers on **Manila, PH (14.5995, 120.9842)**. Geolocation requested only on RecenterButton tap; denied → dismissible banner, app fully usable.
-- **Leaflet SSR:** `dynamic(import, {ssr:false})` wrapper, CSS imported in client component, `leaflet-defaulticon-compatibility` for marker icons.
+- **Map engine (amended 2026-06-07): MapLibre GL + OpenFreeMap vector tiles** — replaces Leaflet + OSM raster. No token, no usage caps; smooth vector rendering. React binding via the maintained MapLibre React wrapper; `dynamic(import, {ssr:false})` wrapper retained (GL needs window); `maplibre-gl` CSS imported in the client component; DOM `<Marker>` divs colored by status (replaces CircleMarker). OSM attribution still required (style's attribution control).
 - **States all designed:** tile shimmer, list skeletons, zoom-out empty state ("Zoom in to see spots"), seeding notice ("Finding spots near you…"), post-seed "No spots — add one" CTA, error toast keeping last-good data, FreshnessDot greys past 60 min.
 - Polling: 60s, paused when tab hidden, `placeholderData: keepPreviousData`, query key snapped to tile grid, random startup stagger.
 
@@ -189,6 +189,7 @@ Deploy: Neon project → drizzle-kit migrate → Vercel import + env vars + WAF 
 | Home layout (mobile) | Split map + draggable sheet | User-selected via visual companion |
 | Home layout (desktop) | Full-bleed map + floating list panel | User-selected via visual companion |
 | Spot selection | Mobile: check-in sheet over map; Desktop: panel drills into full detail (B+) | User-selected via visual companion 2026-06-07 |
+| Map engine | MapLibre GL + OpenFreeMap (was Leaflet + OSM raster) | User-requested 2026-06-07; GL quality with zero tokens/caps — Mapbox key-rotation rejected (ToS) |
 | Check-in input | Segmented rows + Submit | User-selected via visual companion |
 | Map fallback | localStorage last-position → Manila | User-selected |
 | Runtime/PM | Bun | User-requested; fast installs/scripts |
