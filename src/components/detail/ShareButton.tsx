@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 
-export function ShareButton({ title }: { title: string }) {
+export function ShareButton({ title, url }: { title: string; url?: string }) {
   const [copied, setCopied] = useState(false);
   const share = async () => {
-    const url = window.location.href;
+    const shareUrl = url ?? window.location.href;
     if (navigator.share) {
-      await navigator.share({ title, url }).catch(() => undefined);
+      await navigator.share({ title, url: shareUrl }).catch(() => undefined);
       return;
     }
-    await navigator.clipboard.writeText(url);
+    await navigator.clipboard.writeText(shareUrl);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };

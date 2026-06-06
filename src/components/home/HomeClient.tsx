@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useCallback, useState } from "react";
 import { AddSpotSheet } from "@/components/checkin/AddSpotSheet";
+import { CheckInSheet } from "@/components/checkin/CheckInSheet";
 import { MapWrapper } from "@/components/map/MapWrapper";
 import { SpotList } from "@/components/spots/SpotList";
+import { SpotPanelDetail } from "@/components/spots/SpotPanelDetail";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Toast } from "@/components/ui/Toast";
 import { clientEnv } from "@/env.client";
@@ -17,6 +18,7 @@ export function HomeClient() {
   const userCoords = useViewportStore((s) => s.userCoords);
   const [geoDenied, setGeoDenied] = useState(false);
   const [addingSpot, setAddingSpot] = useState(false);
+  const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
   const [toast, setToast] = useState<{
     message: string;
     tone: "success" | "error";
@@ -34,11 +36,11 @@ export function HomeClient() {
     ? { lat: (bbox.south + bbox.north) / 2, lon: (bbox.west + bbox.east) / 2 }
     : { lat: 0, lon: 0 };
 
-  const router = useRouter();
-  const onSelect = useCallback(
-    (id: string) => router.push(`/spot/${id}`),
-    [router],
-  );
+  const onSelect = useCallback((id: string) => setSelectedSpotId(id), []);
+
+  const selectedSpot = selectedSpotId
+    ? (spots.find((s) => s.id === selectedSpotId) ?? null)
+    : null;
 
   const list = (
     <SpotList
@@ -83,16 +85,38 @@ export function HomeClient() {
         </div>
       ) : null}
 
-      {/* desktop: floating list panel (user-validated layout B) */}
+      {/* desktop: floating panel — list, or drilled-in detail (layout B+) */}
       <div className="absolute top-4 right-4 bottom-4 z-[1000] hidden w-[360px] overflow-y-auto rounded-xl border border-cafe-border bg-cafe-surface/95 shadow-lg backdrop-blur lg:block">
-        <p className="px-4 pt-3 font-semibold text-cafe-muted text-xs uppercase tracking-wide">
-          {spots.length} spot{spots.length === 1 ? "" : "s"} nearby
-        </p>
-        {list}
+        {selectedSpotId ? (
+          <SpotPanelDetail
+            spotId={selectedSpotId}
+            onBack={() => setSelectedSpotId(null)}
+            onToast={(message, tone) => setToast({ message, tone })}
+          />
+        ) : (
+          <>
+            <p className="px-4 pt-3 font-semibold text-cafe-muted text-xs uppercase tracking-wide">
+              {spots.length} spot{spots.length === 1 ? "" : "s"} nearby
+            </p>
+            {list}
+          </>
+        )}
       </div>
 
       {/* mobile: draggable bottom sheet (user-validated layout A) */}
       <BottomSheet>{list}</BottomSheet>
+
+      {/* mobile: check-in sheet over the map (desktop uses the panel above) */}
+      {selectedSpot ? (
+        <div className="lg:hidden">
+          <CheckInSheet
+            spot={selectedSpot}
+            detailsHref={`/spot/${selectedSpot.id}`}
+            onClose={() => setSelectedSpotId(null)}
+            onResult={(message, tone) => setToast({ message, tone })}
+          />
+        </div>
+      ) : null}
 
       {/* floating add-spot button */}
       {bbox !== null ? (
