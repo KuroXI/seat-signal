@@ -4,15 +4,18 @@ import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer } from "react-leaflet";
 import { loadMapPosition } from "@/hooks/useLastMapPosition";
 import type { SpotWithStatusDTO } from "@/server/domain/spot.dto";
+import { RecenterButton } from "./RecenterButton";
 import { SpotMarker } from "./SpotMarker";
 import { ViewportTracker } from "./ViewportTracker";
 
 export default function MapView({
   spots,
   onSelectSpot,
+  onGeolocationDenied,
 }: {
   spots: SpotWithStatusDTO[];
   onSelectSpot: (id: string) => void;
+  onGeolocationDenied: () => void;
 }) {
   const initial = loadMapPosition();
   return (
@@ -30,6 +33,7 @@ export default function MapView({
       {spots.map((s) => (
         <SpotMarker key={s.id} spot={s} onSelect={onSelectSpot} />
       ))}
+      <RecenterButton onDenied={onGeolocationDenied} />
     </MapContainer>
   );
 }

@@ -5,6 +5,7 @@ import { getQueryKey } from "@trpc/react-query";
 import { useState } from "react";
 import { isOnCooldown, markCheckedIn } from "@/hooks/useCheckinCooldown";
 import type { SpotWithStatusDTO } from "@/server/domain/spot.dto";
+import { useViewportStore } from "@/stores/viewport.store";
 import { trpc } from "@/trpc/client";
 import { SegmentedControl } from "./SegmentedControl";
 
@@ -27,6 +28,8 @@ export function CheckInSheet({
   const [outlets, setOutlets] = useState<Outlets>(
     spot.status?.outlets ?? "yes",
   );
+
+  const userCoords = useViewportStore((s) => s.userCoords);
 
   const queryClient = useQueryClient();
   const utils = trpc.useUtils();
@@ -83,7 +86,15 @@ export function CheckInSheet({
       );
       return;
     }
-    mutation.mutate({ spotId: spot.id, seats, noise, outlets });
+    mutation.mutate({
+      spotId: spot.id,
+      seats,
+      noise,
+      outlets,
+      ...(userCoords
+        ? { reporterLat: userCoords.lat, reporterLon: userCoords.lon }
+        : {}),
+    });
     onClose();
   };
 
