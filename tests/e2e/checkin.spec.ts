@@ -51,8 +51,7 @@ test("recenter button exists and geolocation pans the map", async ({ browser }) 
   const page = await context.newPage();
   await page.goto("/");
   await expect(page.getByTestId("recenter-button")).toBeVisible({ timeout: 20_000 });
-  // force:true because the desktop sidebar panel overlaps the button at 1280px viewport
-  await page.getByTestId("recenter-button").click({ force: true });
+  await page.getByTestId("recenter-button").click();
   // flyTo triggers movement; just assert no error toast and button still present
   await expect(page.getByTestId("recenter-button")).toBeVisible();
   await context.close();

@@ -36,7 +36,7 @@ export function RecenterButton({ onDenied }: { onDenied: () => void }) {
       data-testid="recenter-button"
       aria-label="Center on my location"
       onClick={locate}
-      className="absolute right-3 bottom-[46vh] z-[1000] flex h-11 w-11 items-center justify-center rounded-full border border-cafe-border bg-cafe-surface shadow-md lg:bottom-6"
+      className="absolute right-3 bottom-[46vh] z-[1000] flex h-11 w-11 items-center justify-center rounded-full border border-cafe-border bg-cafe-surface shadow-md lg:right-[384px] lg:bottom-6"
     >
       {locating ? "…" : "◎"}
     </button>
