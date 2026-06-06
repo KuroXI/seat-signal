@@ -1,12 +1,16 @@
 import { expect, test } from "@playwright/test";
 
+// Spread load across spots: the dev DB is shared and reports persist for 90 min,
+// so always hitting .first() saturates its 10/hr cap across repeated runs.
+const SPOT_INDEX = 2 + Math.floor(Math.random() * 10); // 2..11
+
 // These tests write real reports to the dev Neon DB. Reports expire after 90
 // minutes by design, so the pollution is self-cleaning.
 test("check-in flow updates status optimistically", async ({ page }) => {
   await page.goto("/");
-  const first = page.getByTestId("spot-list-item").first();
-  await expect(first).toBeVisible({ timeout: 20_000 });
-  await first.click();
+  const spot = page.getByTestId("spot-list-item").nth(SPOT_INDEX);
+  await expect(spot).toBeVisible({ timeout: 20_000 });
+  await spot.click();
   await expect(page.getByTestId("open-checkin")).toBeVisible();
   await page.getByTestId("open-checkin").click();
   await expect(page.getByTestId("checkin-sheet")).toBeVisible();
@@ -19,9 +23,9 @@ test("check-in flow updates status optimistically", async ({ page }) => {
 
 test("immediate identical re-check-in is allowed but reported as already noted (cooldown mirror)", async ({ page }) => {
   await page.goto("/");
-  const first = page.getByTestId("spot-list-item").first();
-  await expect(first).toBeVisible({ timeout: 20_000 });
-  await first.click();
+  const spot = page.getByTestId("spot-list-item").nth(SPOT_INDEX);
+  await expect(spot).toBeVisible({ timeout: 20_000 });
+  await spot.click();
   await page.getByTestId("open-checkin").click();
   await page.getByTestId("checkin-submit").click();
   await expect(page.getByTestId("toast")).toBeVisible({ timeout: 10_000 });
