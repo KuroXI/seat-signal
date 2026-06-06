@@ -1,0 +1,13 @@
+export const REPORT_TTL_MIN = 90;
+export const STATUS_HALF_LIFE_MIN = 30;
+export const POLL_MS = 60_000;
+export const MIN_SPOT_ZOOM = 13;
+export const TILE_GRID_DEG = 0.05;
+export const SEED_TILE_TTL_HOURS = 24;
+export const VIEWPORT_SPOT_LIMIT = 200;
+export const CHECKIN_COOLDOWN_MIN = 2;
+export const MAX_REPORTS_PER_SPOT_PER_HOUR = 10;
+export const MAX_REPORTS_PER_IP_PER_HOUR = 50;
+export const MAX_USER_SPOTS_PER_IP_PER_HOUR = 3;
+export const PROXIMITY_LIMIT_M = 500;
+export const SPOT_DEDUPE_RADIUS_M = 30;
