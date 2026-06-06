@@ -1,4 +1,4 @@
-import { and, count, desc, eq, gt, gte, inArray } from "drizzle-orm";
+import { and, count, desc, eq, gt, gte, inArray, lt } from "drizzle-orm";
 import { REPORT_TTL_MIN } from "@/lib/constants";
 import type { Database } from "@/server/db";
 import { type NewReport, type Report, reports } from "@/server/db/schema";
@@ -62,5 +62,14 @@ export class ReportRepository {
       .from(reports)
       .where(and(eq(reports.ipHash, ipHash), gte(reports.createdAt, since)));
     return rows[0]?.value ?? 0;
+  }
+
+  /** Deletes reports created before the cutoff. Returns deleted count. */
+  async deleteOlderThan(cutoff: Date): Promise<number> {
+    const rows = await this.db
+      .delete(reports)
+      .where(lt(reports.createdAt, cutoff))
+      .returning({ id: reports.id });
+    return rows.length;
   }
 }

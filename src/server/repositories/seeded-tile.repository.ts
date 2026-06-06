@@ -1,4 +1,4 @@
-import { and, gte, inArray, sql } from "drizzle-orm";
+import { and, gte, inArray, lt, sql } from "drizzle-orm";
 import { SEED_TILE_TTL_HOURS } from "@/lib/constants";
 import type { Database } from "@/server/db";
 import { seededTiles } from "@/server/db/schema";
@@ -32,5 +32,14 @@ export class SeededTileRepository {
         target: seededTiles.tileKey,
         set: { seededAt: sql`excluded.seeded_at` },
       });
+  }
+
+  /** Deletes tile-cache rows seeded before the cutoff. Returns deleted count. */
+  async deleteOlderThan(cutoff: Date): Promise<number> {
+    const rows = await this.db
+      .delete(seededTiles)
+      .where(lt(seededTiles.seededAt, cutoff))
+      .returning({ id: seededTiles.id });
+    return rows.length;
   }
 }

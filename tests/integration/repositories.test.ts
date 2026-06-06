@@ -132,4 +132,18 @@ describe.skipIf(!url)("repositories (integration)", () => {
     expect(await spotRepo.countUserSpotsForIpSince("ip-rl", new Date(NOW.getTime() - 3_600_000))).toBe(1);
     expect(await spotRepo.countUserSpotsForIpSince("ip-other", new Date(NOW.getTime() - 3_600_000))).toBe(0);
   });
+
+  it("deleteOlderThan removes only rows past the cutoff", async () => {
+    const spot = (await spotRepo.findWithinBounds({ south: 14.0, west: 120.0, north: 15.0, east: 122.0 }, 1))[0];
+    // biome-ignore lint/style/noNonNullAssertion: seeded in earlier test
+    const spotId = spot!.id;
+    await db.insert(schema.reports).values([
+      { spotId, seats: "half", noise: "quiet", outlets: "yes", createdAt: new Date(NOW.getTime() - 200 * 60_000) },
+      { spotId, seats: "half", noise: "quiet", outlets: "yes", createdAt: new Date(NOW.getTime() - 5 * 60_000) },
+    ]);
+    const deleted = await reportRepo.deleteOlderThan(new Date(NOW.getTime() - 90 * 60_000));
+    expect(deleted).toBeGreaterThanOrEqual(1);
+    const stillThere = await reportRepo.findActiveForSpots([spotId], NOW);
+    expect(stillThere.length).toBeGreaterThanOrEqual(1); // the 5-min report survives
+  });
 });
