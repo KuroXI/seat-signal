@@ -99,14 +99,21 @@ export class SpotService {
     }
 
     // ~30m dedupe: scan a tiny bbox then verify with haversine.
-    const delta = 0.0006; // ~65m of latitude — generous superset of the 30m radius
+    // Dedupe scan bbox: lat degrees are ~constant; lon degrees shrink by cos(lat),
+    // so compute the lon delta adaptively (2x margin over the 30m radius).
+    const latDelta = 0.0006; // ~65m
+    const lonDelta =
+      (SPOT_DEDUPE_RADIUS_M * 2) /
+      (111_320 * Math.max(0.2, Math.cos((input.lat * Math.PI) / 180)));
     const nearby = await this.spotRepo.findWithinBounds(
       {
-        south: input.lat - delta,
-        west: input.lon - delta,
-        north: input.lat + delta,
-        east: input.lon + delta,
+        south: input.lat - latDelta,
+        west: input.lon - lonDelta,
+        north: input.lat + latDelta,
+        east: input.lon + lonDelta,
       },
+      // density cap, not correctness guarantee: >20 spots inside this ~130m box
+      // could hide a 30m neighbor — acceptable at MVP density
       20,
     );
     const clash = nearby.find(

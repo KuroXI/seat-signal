@@ -10,6 +10,9 @@ export const publicProcedure = t.procedure;
 
 // Global per-IP cap, enforced in middleware (the ledger is the reports table).
 // Contextual limits (per-spot, per-device) live in the services where input is parsed.
+// NOTE: this gate counts REPORT rows for the IP, and is intentionally also applied
+// to spots.add — a heavy reporter (50/hr) is throttled from all write actions.
+// Spot-adds additionally have their own 3/hr cap inside SpotService.addUserSpot.
 export const rateLimitedProcedure = publicProcedure.use(
   async ({ ctx, next }) => {
     const hourAgo = new Date(Date.now() - 3_600_000);

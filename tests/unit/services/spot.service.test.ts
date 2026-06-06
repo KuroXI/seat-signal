@@ -140,7 +140,10 @@ describe("SpotService.addUserSpot", () => {
   const ADD = { name: "My Study Nook", lat: 14.61, lon: 120.96, amenity: "cafe" as const };
 
   it("inserts a user spot with the creator hash and returns a DTO", async () => {
-    const insertOne = vi.fn().mockResolvedValue(spot("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "My Study Nook"));
+    const insertOne = vi.fn().mockResolvedValue({
+      ...spot("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "My Study Nook"),
+      createdIpHash: "ip-1",
+    });
     const { service } = makeService({ spots: { insertOne } });
     const dto = await service.addUserSpot(ADD, "ip-1");
     expect(insertOne).toHaveBeenCalledWith(
@@ -156,6 +159,21 @@ describe("SpotService.addUserSpot", () => {
     existing.lon = ADD.lon;
     const { service } = makeService({ spots: { findWithinBounds: vi.fn().mockResolvedValue([existing]) } });
     await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("dedupes at high latitudes where lon degrees shrink", async () => {
+    // 66°N: 28m east ≈ 0.00062° lon — outside a naive 0.0006° bbox
+    const existing = spot("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "Arctic Cafe");
+    existing.lat = 66.0;
+    existing.lon = 25.0;
+    const findWithinBounds = vi.fn().mockResolvedValue([existing]);
+    const { service } = makeService({ spots: { findWithinBounds } });
+    await expect(
+      service.addUserSpot({ name: "Dup", lat: 66.0, lon: 25.00062, amenity: "cafe" }, "ip-x"),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    // and the scan bbox itself must include the 28m neighbor
+    const bbox = findWithinBounds.mock.calls[0][0];
+    expect(bbox.east - 25.00062).toBeGreaterThan(0);
   });
 
   it("enforces the hourly per-IP add cap", async () => {
