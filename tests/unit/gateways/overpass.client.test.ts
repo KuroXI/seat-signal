@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import { buildOverpassQuery, OverpassClient } from "@/server/gateways/overpass.client";
+import {
+  buildOverpassQuery,
+  OverpassClient,
+} from "@/server/gateways/overpass.client";
 
 const BBOX = { south: 14.6, west: 120.95, north: 14.65, east: 121.0 };
 
@@ -16,7 +19,7 @@ describe("buildOverpassQuery", () => {
     expect(q).toContain("out center tags");
   });
 
-  it('includes shop=coffee and cuisine~coffee_shop filters', () => {
+  it("includes shop=coffee and cuisine~coffee_shop filters", () => {
     const q = buildOverpassQuery(BBOX);
     expect(q).toContain('"shop"="coffee"');
     expect(q).toContain('"cuisine"~"coffee_shop"');
@@ -38,7 +41,10 @@ describe("OverpassClient", () => {
         ],
       }),
     );
-    const client = new OverpassClient("https://overpass.test/api", fetchFn as typeof fetch);
+    const client = new OverpassClient(
+      "https://overpass.test/api",
+      fetchFn as typeof fetch,
+    );
     const places = await client.fetchStudySpots(BBOX);
 
     expect(fetchFn).toHaveBeenCalledTimes(1);
@@ -54,14 +60,24 @@ describe("OverpassClient", () => {
   });
 
   it("throws on non-200 responses", async () => {
-    const fetchFn = vi.fn().mockResolvedValue(new Response("rate limited", { status: 429 }));
-    const client = new OverpassClient("https://overpass.test/api", fetchFn as typeof fetch);
+    const fetchFn = vi
+      .fn()
+      .mockResolvedValue(new Response("rate limited", { status: 429 }));
+    const client = new OverpassClient(
+      "https://overpass.test/api",
+      fetchFn as typeof fetch,
+    );
     await expect(client.fetchStudySpots(BBOX)).rejects.toThrow(/429/);
   });
 
   it("propagates fetch failures (timeouts, network errors)", async () => {
-    const fetchFn = vi.fn().mockRejectedValue(new Error("The operation timed out"));
-    const client = new OverpassClient("https://overpass.test/api", fetchFn as typeof fetch);
+    const fetchFn = vi
+      .fn()
+      .mockRejectedValue(new Error("The operation timed out"));
+    const client = new OverpassClient(
+      "https://overpass.test/api",
+      fetchFn as typeof fetch,
+    );
     await expect(client.fetchStudySpots(BBOX)).rejects.toThrow(/timed out/);
   });
 });

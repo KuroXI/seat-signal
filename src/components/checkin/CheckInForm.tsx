@@ -3,6 +3,8 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { getQueryKey } from "@trpc/react-query";
 import { useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
 import { isOnCooldown, markCheckedIn } from "@/hooks/useCheckinCooldown";
 import type { SpotWithStatusDTO } from "@/server/domain/spot.dto";
 import { useViewportStore } from "@/stores/viewport.store";
@@ -15,11 +17,9 @@ type Outlets = "yes" | "no";
 
 export function CheckInForm({
   spot,
-  onDone,
   onSubmitted,
 }: {
   spot: SpotWithStatusDTO;
-  onDone: (message: string, tone: "success" | "error") => void;
   onSubmitted?: () => void;
 }) {
   // Pre-select the current aggregated status; fallback half/moderate/yes (spec).
@@ -62,13 +62,12 @@ export function CheckInForm({
     onError: (error, _input, context) => {
       for (const [k, data] of context?.previous ?? [])
         queryClient.setQueryData(k, data);
-      onDone(error.message, "error");
+      toast.error(error.message);
     },
     onSuccess: (result) => {
       markCheckedIn(spot.id);
-      onDone(
+      toast.success(
         result.suppressed ? "Already noted — thanks!" : "Checked in — thanks!",
-        "success",
       );
     },
     onSettled: () => {
@@ -80,9 +79,8 @@ export function CheckInForm({
 
   const submit = () => {
     if (isOnCooldown(spot.id)) {
-      onDone(
+      toast.error(
         "You just checked in here — try again in a couple of minutes",
-        "error",
       );
       return;
     }
@@ -129,14 +127,14 @@ export function CheckInForm({
           { value: "no", label: "No" },
         ]}
       />
-      <button
+      <Button
         type="button"
         data-testid="checkin-submit"
         onClick={submit}
-        className="w-full rounded-xl bg-cafe-primary py-3 font-bold text-cafe-surface"
+        className="h-auto w-full rounded-xl py-3 font-bold"
       >
         Submit
-      </button>
+      </Button>
     </div>
   );
 }

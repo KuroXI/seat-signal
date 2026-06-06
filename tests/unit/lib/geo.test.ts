@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { haversineMeters, snapBboxToTileGrid, sortByDistance, tileKeysForBbox } from "@/lib/geo";
+import {
+  haversineMeters,
+  snapBboxToTileGrid,
+  sortByDistance,
+  tileKeysForBbox,
+} from "@/lib/geo";
 
 describe("haversineMeters", () => {
   it("zero distance for identical points", () => {
@@ -22,9 +27,17 @@ describe("haversineMeters", () => {
 describe("snapBboxToTileGrid", () => {
   it("expands bbox outward to 0.05° grid lines", () => {
     const snapped = snapBboxToTileGrid({
-      south: 14.612, west: 120.973, north: 14.638, east: 121.012,
+      south: 14.612,
+      west: 120.973,
+      north: 14.638,
+      east: 121.012,
     });
-    expect(snapped).toEqual({ south: 14.6, west: 120.95, north: 14.65, east: 121.05 });
+    expect(snapped).toEqual({
+      south: 14.6,
+      west: 120.95,
+      north: 14.65,
+      east: 121.05,
+    });
   });
 
   it("already-aligned bbox is unchanged", () => {
@@ -46,13 +59,21 @@ describe("snapBboxToTileGrid", () => {
 describe("tileKeysForBbox", () => {
   it("single tile for a bbox inside one cell", () => {
     expect(
-      tileKeysForBbox({ south: 14.612, west: 120.962, north: 14.638, east: 120.988 }),
+      tileKeysForBbox({
+        south: 14.612,
+        west: 120.962,
+        north: 14.638,
+        east: 120.988,
+      }),
     ).toEqual(["14.6:120.95"]);
   });
 
   it("2x2 tiles when bbox spans grid lines", () => {
     const keys = tileKeysForBbox({
-      south: 14.612, west: 120.973, north: 14.662, east: 121.012,
+      south: 14.612,
+      west: 120.973,
+      north: 14.662,
+      east: 121.012,
     });
     expect(keys.sort()).toEqual(
       ["14.6:120.95", "14.6:121", "14.65:120.95", "14.65:121"].sort(),

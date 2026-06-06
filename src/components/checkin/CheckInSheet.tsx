@@ -7,12 +7,10 @@ import { CheckInForm } from "./CheckInForm";
 export function CheckInSheet({
   spot,
   onClose,
-  onResult,
   detailsHref,
 }: {
   spot: SpotWithStatusDTO;
   onClose: () => void;
-  onResult: (message: string, tone: "success" | "error") => void;
   detailsHref?: string;
 }) {
   return (
@@ -39,7 +37,7 @@ export function CheckInSheet({
             </Link>
           ) : null}
         </div>
-        <CheckInForm spot={spot} onDone={onResult} onSubmitted={onClose} />
+        <CheckInForm spot={spot} onSubmitted={onClose} />
       </div>
     </div>
   );

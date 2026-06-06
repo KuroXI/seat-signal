@@ -5,7 +5,9 @@ import { expect, test } from "@playwright/test";
 test("home page loads the map with attribution", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".maplibregl-canvas")).toBeVisible();
-  await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText("OpenStreetMap");
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText(
+    "OpenStreetMap",
+  );
 });
 
 test("logo chip shows the app name", async ({ page }) => {
@@ -15,7 +17,9 @@ test("logo chip shows the app name", async ({ page }) => {
 
 test("list populates with seeded Manila spots", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByTestId("spot-list-item").first()).toBeVisible({ timeout: 20_000 });
+  await expect(page.getByTestId("spot-list-item").first()).toBeVisible({
+    timeout: 20_000,
+  });
 });
 
 test("markers render on the map", async ({ page }) => {

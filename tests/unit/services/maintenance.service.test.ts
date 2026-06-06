@@ -16,8 +16,12 @@ describe("MaintenanceService.cleanup", () => {
       clock,
     );
     const result = await service.cleanup();
-    expect(deleteReportsBefore).toHaveBeenCalledWith(new Date(NOW.getTime() - 90 * 60_000));
-    expect(deleteTilesBefore).toHaveBeenCalledWith(new Date(NOW.getTime() - 7 * 86_400_000));
+    expect(deleteReportsBefore).toHaveBeenCalledWith(
+      new Date(NOW.getTime() - 90 * 60_000),
+    );
+    expect(deleteTilesBefore).toHaveBeenCalledWith(
+      new Date(NOW.getTime() - 7 * 86_400_000),
+    );
     expect(result).toEqual({ reportsDeleted: 12, tilesDeleted: 3 });
   });
 });

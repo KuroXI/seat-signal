@@ -1,5 +1,6 @@
 "use client";
 
+import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorBanner } from "@/components/ui/ErrorBanner";
 import { SpotListSkeleton } from "@/components/ui/Skeleton";
@@ -57,14 +58,14 @@ export function SpotList({
             hint="Know a good study spot?"
           />
           {onAddSpot ? (
-            <button
+            <Button
               type="button"
               data-testid="add-spot-cta"
               onClick={onAddSpot}
-              className="mx-auto block rounded-full bg-cafe-primary px-5 py-2 font-semibold text-cafe-surface text-sm"
+              className="mx-auto block h-auto rounded-full px-5 py-2 font-semibold"
             >
               + Add this spot
-            </button>
+            </Button>
           ) : null}
         </div>
       ) : (

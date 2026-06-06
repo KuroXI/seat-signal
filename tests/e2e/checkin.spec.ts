@@ -13,7 +13,10 @@ const DESKTOP = { width: 1440, height: 900 };
 
 // On mobile the bottom sheet starts collapsed; tapping the handle expands it
 // so list items further down are reachable.
-async function selectSpotMobile(page: import("@playwright/test").Page, n: number) {
+async function selectSpotMobile(
+  page: import("@playwright/test").Page,
+  n: number,
+) {
   const sheet = page.getByTestId("bottom-sheet");
   const expand = page.getByRole("button", { name: "Expand list" });
   if (await expand.isVisible().catch(() => false)) await expand.click();
@@ -34,7 +37,9 @@ test("mobile: check-in sheet updates status optimistically", async ({
   await expect(sheet).toBeVisible();
   await sheet.getByRole("button", { name: "Empty" }).click();
   await sheet.getByTestId("checkin-submit").click();
-  await expect(page.getByTestId("toast")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible({
+    timeout: 10_000,
+  });
 });
 
 test("desktop: panel drill-in check-in updates status and history", async ({
@@ -50,7 +55,9 @@ test("desktop: panel drill-in check-in updates status and history", async ({
   await expect(panel).toBeVisible();
   await panel.getByRole("button", { name: "Empty" }).click();
   await panel.getByTestId("checkin-submit").click();
-  await expect(page.getByTestId("toast")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible({
+    timeout: 10_000,
+  });
   // history reflects the new report, in-panel
   await expect(panel.getByTestId("report-history")).toBeVisible({
     timeout: 10_000,
@@ -66,12 +73,14 @@ test("mobile: immediate identical re-check-in is reported as already noted (cool
   const sheet = page.getByTestId("checkin-sheet");
   await expect(sheet).toBeVisible();
   await sheet.getByTestId("checkin-submit").click();
-  await expect(page.getByTestId("toast")).toBeVisible({ timeout: 10_000 });
+  await expect(page.locator("[data-sonner-toast]").first()).toBeVisible({
+    timeout: 10_000,
+  });
   // sheet closes on submit; reopen and try again within the cooldown window
   await selectSpotMobile(page, SPOT_INDEX);
   await expect(sheet).toBeVisible();
   await sheet.getByTestId("checkin-submit").click();
-  await expect(page.getByTestId("toast")).toContainText(
+  await expect(page.locator("[data-sonner-toast]").first()).toContainText(
     /just checked in|Already noted/i,
     { timeout: 10_000 },
   );

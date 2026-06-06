@@ -10,11 +10,9 @@ import { trpc } from "@/trpc/client";
 export function SpotPanelDetail({
   spotId,
   onBack,
-  onToast,
 }: {
   spotId: string;
   onBack: () => void;
-  onToast: (message: string, tone: "success" | "error") => void;
 }) {
   const { data: spot, isLoading } = trpc.spots.getById.useQuery(
     { id: spotId },
@@ -69,7 +67,7 @@ export function SpotPanelDetail({
             <h2 className="mb-2 font-semibold text-cafe-muted text-sm uppercase tracking-wide">
               Check in
             </h2>
-            <CheckInForm spot={spot} onDone={onToast} />
+            <CheckInForm spot={spot} />
           </section>
 
           <section>

@@ -7,7 +7,11 @@
       "id": 1234567890,
       "lat": 14.5991,
       "lon": 120.9839,
-      "tags": { "amenity": "cafe", "name": "Kape Tala", "addr:street": "Taft Avenue" }
+      "tags": {
+        "amenity": "cafe",
+        "name": "Kape Tala",
+        "addr:street": "Taft Avenue"
+      }
     },
     {
       "type": "way",
@@ -46,7 +50,11 @@
       "id": 333444555,
       "lat": 14.6042,
       "lon": 120.9871,
-      "tags": { "amenity": "restaurant", "cuisine": "coffee_shop", "name": "Brew Bistro" }
+      "tags": {
+        "amenity": "restaurant",
+        "cuisine": "coffee_shop",
+        "name": "Brew Bistro"
+      }
     }
   ]
 }

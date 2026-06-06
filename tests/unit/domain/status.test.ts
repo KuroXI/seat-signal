@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { computeStatus } from "@/server/domain/status";
 import type { Report } from "@/server/db/schema";
+import { computeStatus } from "@/server/domain/status";
 
 const NOW = new Date("2026-06-06T12:00:00Z");
 
@@ -91,8 +91,20 @@ describe("computeStatus", () => {
   it("dimensions aggregate independently", () => {
     const s = computeStatus(
       [
-        report({ id: 1, minutesAgo: 5, seats: "empty", noise: "loud", outlets: "no" }),
-        report({ id: 2, minutesAgo: 60, seats: "full", noise: "quiet", outlets: "yes" }),
+        report({
+          id: 1,
+          minutesAgo: 5,
+          seats: "empty",
+          noise: "loud",
+          outlets: "no",
+        }),
+        report({
+          id: 2,
+          minutesAgo: 60,
+          seats: "full",
+          noise: "quiet",
+          outlets: "yes",
+        }),
       ],
       NOW,
     );
@@ -104,7 +116,9 @@ describe("computeStatus", () => {
   it("confidence tiers: 1=low, 2-3=medium, 4+=high", () => {
     const make = (n: number) =>
       computeStatus(
-        Array.from({ length: n }, (_, i) => report({ id: i + 1, minutesAgo: 5 })),
+        Array.from({ length: n }, (_, i) =>
+          report({ id: i + 1, minutesAgo: 5 }),
+        ),
         NOW,
       );
     expect(make(1)?.confidence).toBe("low");
@@ -128,7 +142,12 @@ describe("computeStatus", () => {
       [
         // future report would dominate if weight exceeded 1.0; clamped it exactly
         // ties the now-report and same-instant disagreement → conservative
-        report({ id: 1, minutesAgo: -10, seats: "empty", createdAt: new Date(NOW.getTime()) }),
+        report({
+          id: 1,
+          minutesAgo: -10,
+          seats: "empty",
+          createdAt: new Date(NOW.getTime()),
+        }),
         report({ id: 2, minutesAgo: 0, seats: "full" }),
       ],
       NOW,

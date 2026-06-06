@@ -5,7 +5,7 @@ import { useState } from "react";
 import { CheckInSheet } from "@/components/checkin/CheckInSheet";
 import { FreshnessDot } from "@/components/spots/FreshnessDot";
 import { StatusPill } from "@/components/spots/StatusPill";
-import { Toast } from "@/components/ui/Toast";
+import { Button } from "@/components/ui/button";
 import type { SpotWithStatusDTO } from "@/server/domain/spot.dto";
 import { trpc } from "@/trpc/client";
 import { ReportHistory } from "./ReportHistory";
@@ -22,10 +22,6 @@ export function SpotDetailClient({
   );
   const spot = data ?? initialSpot;
   const [checkingIn, setCheckingIn] = useState(false);
-  const [toast, setToast] = useState<{
-    message: string;
-    tone: "success" | "error";
-  } | null>(null);
 
   return (
     <main className="mx-auto min-h-dvh max-w-2xl space-y-5 p-5">
@@ -50,14 +46,14 @@ export function SpotDetailClient({
             reportCount={spot.status.reportCount}
           />
         ) : null}
-        <button
+        <Button
           type="button"
           data-testid="open-checkin"
           onClick={() => setCheckingIn(true)}
-          className="w-full rounded-xl bg-cafe-primary py-3 font-bold text-cafe-surface"
+          className="h-auto w-full rounded-xl py-3 font-bold"
         >
           Check in here
-        </button>
+        </Button>
       </div>
       <section>
         <h2 className="mb-2 font-semibold text-cafe-muted text-sm uppercase tracking-wide">
@@ -66,18 +62,7 @@ export function SpotDetailClient({
         <ReportHistory spotId={spot.id} />
       </section>
       {checkingIn ? (
-        <CheckInSheet
-          spot={spot}
-          onClose={() => setCheckingIn(false)}
-          onResult={(message, tone) => setToast({ message, tone })}
-        />
-      ) : null}
-      {toast ? (
-        <Toast
-          message={toast.message}
-          tone={toast.tone}
-          onDismiss={() => setToast(null)}
-        />
+        <CheckInSheet spot={spot} onClose={() => setCheckingIn(false)} />
       ) : null}
     </main>
   );

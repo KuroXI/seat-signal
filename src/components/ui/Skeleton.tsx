@@ -1,10 +1,17 @@
-export function Skeleton({ className = "" }: { className?: string }) {
+import { cn } from "@/lib/utils";
+
+// shadcn Skeleton primitive. bg-muted maps to cafe-chip via the theme vars.
+function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
   return (
-    <div className={`animate-pulse rounded-lg bg-cafe-chip ${className}`} />
+    <div
+      data-slot="skeleton"
+      className={cn("animate-pulse rounded-md bg-muted", className)}
+      {...props}
+    />
   );
 }
 
-export function SpotListSkeleton() {
+function SpotListSkeleton() {
   return (
     <div className="space-y-3 p-4" data-testid="list-skeleton">
       {[0, 1, 2, 3, 4].map((i) => (
@@ -16,3 +23,5 @@ export function SpotListSkeleton() {
     </div>
   );
 }
+
+export { Skeleton, SpotListSkeleton };

@@ -7,7 +7,7 @@ import { MapWrapper } from "@/components/map/MapWrapper";
 import { SpotList } from "@/components/spots/SpotList";
 import { SpotPanelDetail } from "@/components/spots/SpotPanelDetail";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { Toast } from "@/components/ui/Toast";
+import { Button } from "@/components/ui/button";
 import { clientEnv } from "@/env.client";
 import { useViewportSpots } from "@/hooks/useViewportSpots";
 import { useViewportStore } from "@/stores/viewport.store";
@@ -19,10 +19,6 @@ export function HomeClient() {
   const [geoDenied, setGeoDenied] = useState(false);
   const [addingSpot, setAddingSpot] = useState(false);
   const [selectedSpotId, setSelectedSpotId] = useState<string | null>(null);
-  const [toast, setToast] = useState<{
-    message: string;
-    tone: "success" | "error";
-  } | null>(null);
 
   // Prefer user coords when available; fall back to viewport center
   const origin =
@@ -91,7 +87,6 @@ export function HomeClient() {
           <SpotPanelDetail
             spotId={selectedSpotId}
             onBack={() => setSelectedSpotId(null)}
-            onToast={(message, tone) => setToast({ message, tone })}
           />
         ) : (
           <>
@@ -113,40 +108,28 @@ export function HomeClient() {
             spot={selectedSpot}
             detailsHref={`/spot/${selectedSpot.id}`}
             onClose={() => setSelectedSpotId(null)}
-            onResult={(message, tone) => setToast({ message, tone })}
           />
         </div>
       ) : null}
 
       {/* floating add-spot button */}
       {bbox !== null ? (
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           data-testid="add-spot-button"
           aria-label="Add a study spot"
           onClick={() => setAddingSpot(true)}
-          className="absolute left-3 bottom-[46vh] z-[1000] flex h-11 w-11 items-center justify-center rounded-full border border-cafe-border bg-cafe-surface text-cafe-primary text-xl font-bold shadow-md lg:bottom-6"
+          className="absolute left-3 bottom-[46vh] z-[1000] h-11 w-11 rounded-full border-cafe-border bg-cafe-surface text-cafe-primary text-xl font-bold shadow-md hover:bg-cafe-chip lg:bottom-6"
         >
           +
-        </button>
+        </Button>
       ) : null}
 
       {/* add-spot sheet */}
       {addingSpot ? (
-        <AddSpotSheet
-          center={center}
-          onClose={() => setAddingSpot(false)}
-          onResult={(message, tone) => setToast({ message, tone })}
-        />
-      ) : null}
-
-      {/* toast */}
-      {toast ? (
-        <Toast
-          message={toast.message}
-          tone={toast.tone}
-          onDismiss={() => setToast(null)}
-        />
+        <AddSpotSheet center={center} onClose={() => setAddingSpot(false)} />
       ) : null}
     </div>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+
 export function SegmentedControl<T extends string>({
   label,
   options,
@@ -16,23 +18,27 @@ export function SegmentedControl<T extends string>({
       <p className="mb-1 text-cafe-muted text-xs uppercase tracking-wide">
         {label}
       </p>
-      <div className="flex rounded-lg bg-cafe-chip p-0.5">
+      <ToggleGroup
+        type="single"
+        value={value}
+        // A value must always be selected: ignore the empty string Radix emits
+        // when the active item is toggled off.
+        onValueChange={(next: string) => {
+          if (next) onChange(next as T);
+        }}
+        spacing={0}
+        className="flex w-full rounded-lg bg-cafe-chip p-0.5"
+      >
         {options.map((o) => (
-          <button
+          <ToggleGroupItem
             key={o.value}
-            type="button"
-            onClick={() => onChange(o.value)}
-            aria-pressed={value === o.value}
-            className={`flex-1 rounded-md px-2 py-1.5 text-sm transition-colors ${
-              value === o.value
-                ? "bg-cafe-primary font-semibold text-cafe-surface"
-                : "text-cafe-muted"
-            }`}
+            value={o.value}
+            className="flex-1 rounded-md px-2 py-1.5 text-sm text-cafe-muted hover:bg-transparent hover:text-cafe-ink data-[state=on]:bg-cafe-primary data-[state=on]:font-semibold data-[state=on]:text-cafe-surface"
           >
             {o.label}
-          </button>
+          </ToggleGroupItem>
         ))}
-      </div>
+      </ToggleGroup>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import fixture from "../../fixtures/overpass-response.json";
 import { parseOverpassJSON } from "@/server/gateways/overpass.parse";
+import fixture from "../../fixtures/overpass-response.json";
 
 describe("parseOverpassJSON", () => {
   const places = parseOverpassJSON(fixture);
@@ -28,7 +28,9 @@ describe("parseOverpassJSON", () => {
   });
 
   it("maps coworking_space to the coworking amenity", () => {
-    expect(places.find((p) => p.osmId === 444555666)?.amenity).toBe("coworking");
+    expect(places.find((p) => p.osmId === 444555666)?.amenity).toBe(
+      "coworking",
+    );
   });
 
   it("skips unnamed elements", () => {

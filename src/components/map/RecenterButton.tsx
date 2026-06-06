@@ -2,6 +2,7 @@
 
 import { useMap } from "@vis.gl/react-maplibre";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useViewportStore } from "@/stores/viewport.store";
 
 export function RecenterButton({ onDenied }: { onDenied: () => void }) {
@@ -34,14 +35,16 @@ export function RecenterButton({ onDenied }: { onDenied: () => void }) {
   };
 
   return (
-    <button
+    <Button
       type="button"
+      variant="outline"
+      size="icon"
       data-testid="recenter-button"
       aria-label="Center on my location"
       onClick={locate}
-      className="absolute right-3 bottom-[46vh] z-[1000] flex h-11 w-11 items-center justify-center rounded-full border border-cafe-border bg-cafe-surface shadow-md lg:right-[384px] lg:bottom-6"
+      className="absolute right-3 bottom-[46vh] z-[1000] h-11 w-11 rounded-full border-cafe-border bg-cafe-surface text-cafe-ink shadow-md hover:bg-cafe-chip lg:right-[384px] lg:bottom-6"
     >
       {locating ? "…" : "◎"}
-    </button>
+    </Button>
   );
 }

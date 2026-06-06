@@ -8,7 +8,13 @@ import { SpotService } from "@/server/services/spot.service";
 
 const NOW = new Date("2026-06-06T12:00:00Z");
 const clock = () => NOW;
-const VIEWPORT = { south: 14.6, west: 120.95, north: 14.65, east: 121.0, zoom: 15 };
+const VIEWPORT = {
+  south: 14.6,
+  west: 120.95,
+  north: 14.65,
+  east: 121.0,
+  zoom: 15,
+};
 
 function spot(id: string, name: string): Spot {
   return {
@@ -89,11 +95,16 @@ describe("SpotService.listInBounds", () => {
     const b = spot("bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb", "No Reports");
     const { service, reportRepo } = makeService({
       spots: { findWithinBounds: vi.fn().mockResolvedValue([a, b]) },
-      reports: { findActiveForSpots: vi.fn().mockResolvedValue([reportRow(a.id, 10)]) },
+      reports: {
+        findActiveForSpots: vi.fn().mockResolvedValue([reportRow(a.id, 10)]),
+      },
     });
     const dtos = await service.listInBounds(VIEWPORT);
     expect(reportRepo.findActiveForSpots).toHaveBeenCalledTimes(1);
-    expect(reportRepo.findActiveForSpots).toHaveBeenCalledWith([a.id, b.id], NOW);
+    expect(reportRepo.findActiveForSpots).toHaveBeenCalledWith(
+      [a.id, b.id],
+      NOW,
+    );
     expect(dtos.find((d) => d.id === a.id)?.status?.seats).toBe("half");
     expect(dtos.find((d) => d.id === b.id)?.status).toBeNull();
   });
@@ -102,7 +113,9 @@ describe("SpotService.listInBounds", () => {
     const a = spot("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "Has Reports");
     const { service } = makeService({
       spots: { findWithinBounds: vi.fn().mockResolvedValue([a]) },
-      reports: { findActiveForSpots: vi.fn().mockResolvedValue([reportRow(a.id, 10)]) },
+      reports: {
+        findActiveForSpots: vi.fn().mockResolvedValue([reportRow(a.id, 10)]),
+      },
     });
     const json = JSON.stringify(await service.listInBounds(VIEWPORT));
     expect(json).not.toContain("secret-device");
@@ -121,14 +134,18 @@ describe("SpotService.listInBounds", () => {
 describe("SpotService.getById", () => {
   it("returns null for unknown id", async () => {
     const { service } = makeService({});
-    expect(await service.getById("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")).toBeNull();
+    expect(
+      await service.getById("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa"),
+    ).toBeNull();
   });
 
   it("returns DTO with aggregated status", async () => {
     const a = spot("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa", "Solo");
     const { service } = makeService({
       spots: { findById: vi.fn().mockResolvedValue(a) },
-      reports: { findActiveForSpots: vi.fn().mockResolvedValue([reportRow(a.id, 5)]) },
+      reports: {
+        findActiveForSpots: vi.fn().mockResolvedValue([reportRow(a.id, 5)]),
+      },
     });
     const dto = await service.getById(a.id);
     expect(dto?.name).toBe("Solo");
@@ -137,7 +154,12 @@ describe("SpotService.getById", () => {
 });
 
 describe("SpotService.addUserSpot", () => {
-  const ADD = { name: "My Study Nook", lat: 14.61, lon: 120.96, amenity: "cafe" as const };
+  const ADD = {
+    name: "My Study Nook",
+    lat: 14.61,
+    lon: 120.96,
+    amenity: "cafe" as const,
+  };
 
   it("inserts a user spot with the creator hash and returns a DTO", async () => {
     const insertOne = vi.fn().mockResolvedValue({
@@ -147,7 +169,11 @@ describe("SpotService.addUserSpot", () => {
     const { service } = makeService({ spots: { insertOne } });
     const dto = await service.addUserSpot(ADD, "ip-1");
     expect(insertOne).toHaveBeenCalledWith(
-      expect.objectContaining({ source: "user", createdIpHash: "ip-1", name: "My Study Nook" }),
+      expect.objectContaining({
+        source: "user",
+        createdIpHash: "ip-1",
+        name: "My Study Nook",
+      }),
     );
     expect(dto.status).toBeNull();
     expect(JSON.stringify(dto)).not.toContain("ip-1");
@@ -157,19 +183,29 @@ describe("SpotService.addUserSpot", () => {
     const existing = spot("dddddddd-dddd-4ddd-8ddd-dddddddddddd", "Existing");
     existing.lat = ADD.lat;
     existing.lon = ADD.lon;
-    const { service } = makeService({ spots: { findWithinBounds: vi.fn().mockResolvedValue([existing]) } });
-    await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({ code: "CONFLICT" });
+    const { service } = makeService({
+      spots: { findWithinBounds: vi.fn().mockResolvedValue([existing]) },
+    });
+    await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({
+      code: "CONFLICT",
+    });
   });
 
   it("dedupes at high latitudes where lon degrees shrink", async () => {
     // 66°N: 28m east ≈ 0.00062° lon — outside a naive 0.0006° bbox
-    const existing = spot("eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee", "Arctic Cafe");
+    const existing = spot(
+      "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee",
+      "Arctic Cafe",
+    );
     existing.lat = 66.0;
     existing.lon = 25.0;
     const findWithinBounds = vi.fn().mockResolvedValue([existing]);
     const { service } = makeService({ spots: { findWithinBounds } });
     await expect(
-      service.addUserSpot({ name: "Dup", lat: 66.0, lon: 25.00062, amenity: "cafe" }, "ip-x"),
+      service.addUserSpot(
+        { name: "Dup", lat: 66.0, lon: 25.00062, amenity: "cafe" },
+        "ip-x",
+      ),
     ).rejects.toMatchObject({ code: "CONFLICT" });
     // and the scan bbox itself must include the 28m neighbor
     const bbox = findWithinBounds.mock.calls[0][0];
@@ -177,23 +213,37 @@ describe("SpotService.addUserSpot", () => {
   });
 
   it("enforces the hourly per-IP add cap", async () => {
-    const { service } = makeService({ spots: { countUserSpotsForIpSince: vi.fn().mockResolvedValue(3) } });
-    await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
+    const { service } = makeService({
+      spots: { countUserSpotsForIpSince: vi.fn().mockResolvedValue(3) },
+    });
+    await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({
+      code: "TOO_MANY_REQUESTS",
+    });
   });
 });
 
 describe("SpotService.seedViewport", () => {
   it("short-circuits below the zoom guard", async () => {
     const { service, overpass } = makeService({});
-    expect(await service.seedViewport({ ...VIEWPORT, zoom: 11 })).toEqual({ seeded: 0, cached: true });
+    expect(await service.seedViewport({ ...VIEWPORT, zoom: 11 })).toEqual({
+      seeded: 0,
+      cached: true,
+    });
     expect(overpass.fetchStudySpots).not.toHaveBeenCalled();
   });
 
   it("short-circuits when every tile is fresh", async () => {
     const { service, overpass } = makeService({
-      tiles: { findFreshKeys: vi.fn().mockImplementation((keys: string[]) => Promise.resolve(keys)) },
+      tiles: {
+        findFreshKeys: vi
+          .fn()
+          .mockImplementation((keys: string[]) => Promise.resolve(keys)),
+      },
     });
-    expect(await service.seedViewport(VIEWPORT)).toEqual({ seeded: 0, cached: true });
+    expect(await service.seedViewport(VIEWPORT)).toEqual({
+      seeded: 0,
+      cached: true,
+    });
     expect(overpass.fetchStudySpots).not.toHaveBeenCalled();
   });
 
@@ -205,27 +255,66 @@ describe("SpotService.seedViewport", () => {
       tiles: { findFreshKeys: vi.fn().mockResolvedValue([]), markSeeded },
       overpass: {
         fetchStudySpots: vi.fn().mockResolvedValue([
-          { osmId: 1, osmType: "node", name: "A", lat: 14.61, lon: 120.96, amenity: "cafe", address: null },
-          { osmId: 2, osmType: "way", name: "B", lat: 14.62, lon: 120.97, amenity: "library", address: "X St" },
+          {
+            osmId: 1,
+            osmType: "node",
+            name: "A",
+            lat: 14.61,
+            lon: 120.96,
+            amenity: "cafe",
+            address: null,
+          },
+          {
+            osmId: 2,
+            osmType: "way",
+            name: "B",
+            lat: 14.62,
+            lon: 120.97,
+            amenity: "library",
+            address: "X St",
+          },
         ]),
       },
     });
-    expect(await service.seedViewport(VIEWPORT)).toEqual({ seeded: 2, cached: false });
+    expect(await service.seedViewport(VIEWPORT)).toEqual({
+      seeded: 2,
+      cached: false,
+    });
     expect(overpass.fetchStudySpots).toHaveBeenCalledTimes(1);
     expect(upsert).toHaveBeenCalledWith([
-      expect.objectContaining({ osmId: 1, osmType: "node", source: "osm", amenity: "cafe", name: "A" }),
-      expect.objectContaining({ osmId: 2, osmType: "way", source: "osm", amenity: "library", address: "X St" }),
+      expect.objectContaining({
+        osmId: 1,
+        osmType: "node",
+        source: "osm",
+        amenity: "cafe",
+        name: "A",
+      }),
+      expect.objectContaining({
+        osmId: 2,
+        osmType: "way",
+        source: "osm",
+        amenity: "library",
+        address: "X St",
+      }),
     ]);
-    expect(markSeeded).toHaveBeenCalledWith(expect.arrayContaining(["14.6:120.95"]), NOW);
+    expect(markSeeded).toHaveBeenCalledWith(
+      expect.arrayContaining(["14.6:120.95"]),
+      NOW,
+    );
   });
 
   it("swallows Overpass failures and reports cached (graceful degrade)", async () => {
     const markSeeded = vi.fn();
     const { service } = makeService({
       tiles: { findFreshKeys: vi.fn().mockResolvedValue([]), markSeeded },
-      overpass: { fetchStudySpots: vi.fn().mockRejectedValue(new Error("503")) },
+      overpass: {
+        fetchStudySpots: vi.fn().mockRejectedValue(new Error("503")),
+      },
     });
-    expect(await service.seedViewport(VIEWPORT)).toEqual({ seeded: 0, cached: true });
+    expect(await service.seedViewport(VIEWPORT)).toEqual({
+      seeded: 0,
+      cached: true,
+    });
     expect(markSeeded).not.toHaveBeenCalled(); // failed seed must NOT mark tiles fresh
   });
 });
