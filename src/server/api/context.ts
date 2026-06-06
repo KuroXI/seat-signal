@@ -5,6 +5,7 @@ import { OverpassClient } from "@/server/gateways/overpass.client";
 import { ReportRepository } from "@/server/repositories/report.repository";
 import { SeededTileRepository } from "@/server/repositories/seeded-tile.repository";
 import { SpotRepository } from "@/server/repositories/spot.repository";
+import { ReportService } from "@/server/services/report.service";
 import { SpotService } from "@/server/services/spot.service";
 
 function sha256(value: string): string {
@@ -18,8 +19,10 @@ export function buildServices() {
   const reportRepo = new ReportRepository(db);
   const tileRepo = new SeededTileRepository(db);
   const overpass = new OverpassClient(env.OVERPASS_ENDPOINT);
+  const reportService = new ReportService(reportRepo, spotRepo);
   return {
     spots: new SpotService(spotRepo, reportRepo, tileRepo, overpass),
+    reports: reportService,
   };
 }
 

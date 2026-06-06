@@ -13,3 +13,10 @@ export const viewportSchema = z
   });
 
 export const spotIdSchema = z.object({ id: z.uuid() });
+
+export const addSpotSchema = z.object({
+  name: z.string().trim().min(2).max(80),
+  lat: z.number().min(-90).max(90),
+  lon: z.number().min(-180).max(180),
+  amenity: z.enum(["cafe", "library", "coworking", "other"]),
+});

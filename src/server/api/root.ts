@@ -1,4 +1,6 @@
 import { sql } from "drizzle-orm";
+import { checkinRouter } from "./routers/checkin.router";
+import { reportsRouter } from "./routers/reports.router";
 import { spotsRouter } from "./routers/spots.router";
 import { createTRPCRouter, publicProcedure } from "./trpc";
 
@@ -9,6 +11,8 @@ export const appRouter = createTRPCRouter({
     return { ok: first?.ok === 1, time: new Date() };
   }),
   spots: spotsRouter,
+  reports: reportsRouter,
+  checkin: checkinRouter,
 });
 
 export type AppRouter = typeof appRouter;
