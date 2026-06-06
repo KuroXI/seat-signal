@@ -35,7 +35,7 @@ test("mobile: check-in sheet updates status optimistically", async ({
   // Mobile: selecting opens the check-in sheet directly (no navigation).
   const sheet = page.getByTestId("checkin-sheet");
   await expect(sheet).toBeVisible();
-  await sheet.getByRole("button", { name: "Empty" }).click();
+  await sheet.getByRole("radio", { name: "Empty" }).click();
   await sheet.getByTestId("checkin-submit").click();
   await expect(page.locator("[data-sonner-toast]").first()).toBeVisible({
     timeout: 10_000,
@@ -53,7 +53,7 @@ test("desktop: panel drill-in check-in updates status and history", async ({
   // Desktop: selecting drills the floating panel into the full detail view.
   const panel = page.getByTestId("panel-detail");
   await expect(panel).toBeVisible();
-  await panel.getByRole("button", { name: "Empty" }).click();
+  await panel.getByRole("radio", { name: "Empty" }).click();
   await panel.getByTestId("checkin-submit").click();
   await expect(page.locator("[data-sonner-toast]").first()).toBeVisible({
     timeout: 10_000,

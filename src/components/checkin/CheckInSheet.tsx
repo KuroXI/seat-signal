@@ -1,6 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import {
+  Drawer,
+  DrawerContent,
+  DrawerHeader,
+  DrawerTitle,
+} from "@/components/ui/drawer";
 import type { SpotWithStatusDTO } from "@/server/domain/spot.dto";
 import { CheckInForm } from "./CheckInForm";
 
@@ -14,31 +20,34 @@ export function CheckInSheet({
   detailsHref?: string;
 }) {
   return (
-    <div className="fixed inset-0 z-[1200] flex items-end justify-center bg-cafe-ink/30 lg:items-center">
-      <button
-        type="button"
-        aria-label="Close"
-        className="absolute inset-0"
-        onClick={onClose}
-      />
-      <div
+    <Drawer
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
+      <DrawerContent
         data-testid="checkin-sheet"
-        className="relative w-full max-w-md space-y-4 rounded-t-2xl border border-cafe-border bg-cafe-surface p-5 lg:rounded-2xl"
+        className="z-[1200] border-cafe-border bg-cafe-surface text-cafe-ink"
       >
-        <div className="flex items-center justify-between gap-2">
-          <p className="font-bold text-cafe-ink">{spot.name}</p>
-          {detailsHref ? (
-            <Link
-              href={detailsHref}
-              data-testid="checkin-details-link"
-              className="shrink-0 text-cafe-primary text-sm font-semibold"
-            >
-              Details →
-            </Link>
-          ) : null}
+        <div className="mx-auto w-full max-w-md space-y-4 p-5">
+          <DrawerHeader className="flex flex-row items-center justify-between gap-2 p-0 text-left">
+            <DrawerTitle className="font-bold text-cafe-ink">
+              {spot.name}
+            </DrawerTitle>
+            {detailsHref ? (
+              <Link
+                href={detailsHref}
+                data-testid="checkin-details-link"
+                className="shrink-0 text-cafe-primary text-sm font-semibold"
+              >
+                Details →
+              </Link>
+            ) : null}
+          </DrawerHeader>
+          <CheckInForm spot={spot} onSubmitted={onClose} />
         </div>
-        <CheckInForm spot={spot} onSubmitted={onClose} />
-      </div>
-    </div>
+      </DrawerContent>
+    </Drawer>
   );
 }

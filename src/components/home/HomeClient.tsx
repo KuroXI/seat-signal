@@ -9,11 +9,13 @@ import { SpotPanelDetail } from "@/components/spots/SpotPanelDetail";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/button";
 import { clientEnv } from "@/env.client";
+import { useIsDesktop } from "@/hooks/useIsDesktop";
 import { useViewportSpots } from "@/hooks/useViewportSpots";
 import { useViewportStore } from "@/stores/viewport.store";
 
 export function HomeClient() {
   const { spots, isLoading, isError, seeding, zoomedOut } = useViewportSpots();
+  const isDesktop = useIsDesktop();
   const bbox = useViewportStore((s) => s.bbox);
   const userCoords = useViewportStore((s) => s.userCoords);
   const [geoDenied, setGeoDenied] = useState(false);
@@ -98,18 +100,18 @@ export function HomeClient() {
         )}
       </div>
 
-      {/* mobile: draggable bottom sheet (user-validated layout A) */}
-      <BottomSheet>{list}</BottomSheet>
+      {/* mobile: draggable bottom sheet (user-validated layout A).
+          Rendered only on mobile — the vaul drawer portals to <body> and would
+          escape `lg:hidden`, aria-hiding the desktop panel behind it. */}
+      {!isDesktop ? <BottomSheet>{list}</BottomSheet> : null}
 
       {/* mobile: check-in sheet over the map (desktop uses the panel above) */}
-      {selectedSpot ? (
-        <div className="lg:hidden">
-          <CheckInSheet
-            spot={selectedSpot}
-            detailsHref={`/spot/${selectedSpot.id}`}
-            onClose={() => setSelectedSpotId(null)}
-          />
-        </div>
+      {!isDesktop && selectedSpot ? (
+        <CheckInSheet
+          spot={selectedSpot}
+          detailsHref={`/spot/${selectedSpot.id}`}
+          onClose={() => setSelectedSpotId(null)}
+        />
       ) : null}
 
       {/* floating add-spot button */}
