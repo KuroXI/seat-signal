@@ -55,6 +55,8 @@ function pickValue<D extends Dimension>(
   )[0];
   const newestValue = newest[dim] as string;
   if (tied.includes(newestValue)) {
+    // `newest` holds the global max createdAt, so `rival.createdAt >= newest.createdAt`
+    // can only mean exact equality — a same-instant report disagreeing with newestValue.
     const rival = reports.find(
       (r) =>
         (r[dim] as string) !== newestValue &&
@@ -77,7 +79,8 @@ export function computeStatus(
 ): AggregatedStatus | null {
   if (freshReports.length === 0) return null;
   const lastReportAt = freshReports.reduce(
-    (latest, r) => (r.createdAt > latest ? r.createdAt : latest),
+    (latest, r) =>
+      r.createdAt.getTime() > latest.getTime() ? r.createdAt : latest,
     freshReports[0].createdAt,
   );
   const n = freshReports.length;

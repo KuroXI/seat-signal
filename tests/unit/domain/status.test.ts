@@ -122,4 +122,42 @@ describe("computeStatus", () => {
       new Date(NOW.getTime() - 5 * 60_000).toISOString(),
     );
   });
+
+  it("future-dated reports are clamped to age 0 (no super-weights)", () => {
+    const s = computeStatus(
+      [
+        // future report would dominate if weight exceeded 1.0; clamped it exactly
+        // ties the now-report and same-instant disagreement → conservative
+        report({ id: 1, minutesAgo: -10, seats: "empty", createdAt: new Date(NOW.getTime()) }),
+        report({ id: 2, minutesAgo: 0, seats: "full" }),
+      ],
+      NOW,
+    );
+    expect(s?.seats).toBe("full");
+  });
+
+  it("tie-break-1 lets a newer LESS conservative value win over an older tied rival", () => {
+    const s = computeStatus(
+      [
+        // two "full" at one half-life: summed weight 1.0
+        report({ id: 1, minutesAgo: 30, seats: "full" }),
+        report({ id: 2, minutesAgo: 30, seats: "full" }),
+        // one "empty" now: weight 1.0 — exact tie, strictly newest, less conservative — still wins
+        report({ id: 3, minutesAgo: 0, seats: "empty" }),
+      ],
+      NOW,
+    );
+    expect(s?.seats).toBe("empty");
+  });
+
+  it("same-instant disagreement at tied weight falls through to conservative", () => {
+    const s = computeStatus(
+      [
+        report({ id: 1, minutesAgo: 0, seats: "empty" }),
+        report({ id: 2, minutesAgo: 0, seats: "full" }),
+      ],
+      NOW,
+    );
+    expect(s?.seats).toBe("full");
+  });
 });
