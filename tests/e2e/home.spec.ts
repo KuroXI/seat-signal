@@ -4,8 +4,8 @@ import { expect, test } from "@playwright/test";
 // default map center is Manila — so real data renders without any mocking.
 test("home page loads the map with attribution", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".leaflet-container")).toBeVisible();
-  await expect(page.locator(".leaflet-control-attribution")).toContainText("OpenStreetMap");
+  await expect(page.locator(".maplibregl-canvas")).toBeVisible();
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText("OpenStreetMap");
 });
 
 test("logo chip shows the app name", async ({ page }) => {
@@ -20,14 +20,11 @@ test("list populates with seeded Manila spots", async ({ page }) => {
 
 test("markers render on the map", async ({ page }) => {
   await page.goto("/");
-  // CircleMarkers render as SVG <path> elements inside the overlay pane.
-  // toBeVisible is unreliable for zero-bounding-box SVG paths so we poll
-  // until at least one path is attached to the DOM, then assert the count.
-  await page.waitForFunction(
-    () => document.querySelectorAll(".leaflet-overlay-pane path").length > 0,
-    { timeout: 20_000 },
-  );
-  expect(await page.locator(".leaflet-overlay-pane path").count()).toBeGreaterThan(0);
+  // MapLibre renders each SpotMarker as a DOM <div data-testid="spot-marker">.
+  // Poll until at least one is attached (depends on viewport spots loading).
+  await expect
+    .poll(() => page.getByTestId("spot-marker").count(), { timeout: 20_000 })
+    .toBeGreaterThan(0);
 });
 
 test("mobile shows the bottom sheet", async ({ page }) => {
