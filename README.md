@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SeatSignal
+
+SeatSignal is a crowd-sourced map that lets café and coworking visitors quickly
+check seat availability, noise level, and outlet access at spots near them.
+Reports expire after 90 minutes, so the map always reflects current conditions.
+
+## Stack
+
+| Layer | Technology |
+|---|---|
+| Framework | Next.js (App Router) + tRPC |
+| Database | Drizzle ORM + Neon (serverless Postgres) |
+| Map | Leaflet + OpenStreetMap / Overpass API |
+| Runtime / tooling | Bun + Biome |
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+bun install
+cp .env.example .env.local   # fill in DATABASE_URL, IP_HASH_SALT, CRON_SECRET, etc.
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Apply the database schema to your Neon branch (or any Postgres instance):
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+bun --env-file=.env.local run db:migrate
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Start the dev server:
 
-## Learn More
+```bash
+bun run dev
+```
 
-To learn more about Next.js, take a look at the following resources:
+Open [http://localhost:3000](http://localhost:3000).
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Command | What it does |
+|---|---|
+| `bun run dev` | Start Next.js dev server |
+| `bun run build` | Production build |
+| `bun run lint` | Biome check (format + lint) |
+| `bun run format` | Biome format (write) |
+| `bun run test` | Unit tests (Vitest) |
+| `bun run test:integration` | Integration tests against a real DB (requires `DATABASE_URL_TEST`) |
+| `bun run test:e2e` | Playwright end-to-end tests |
+| `bun run db:generate` | Generate Drizzle migration files |
+| `bun run db:migrate` | Apply pending migrations |
 
-## Deploy on Vercel
+## Testing Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Unit tests mock the database; no connection required.
+- Integration tests require `DATABASE_URL_TEST` pointing to a Postgres instance
+  with the schema applied. Run with `bun --env-file=.env.local run test:integration`.
+- E2E tests (Playwright) write to the dev database and leave data that the
+  90-minute TTL will clean up automatically.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Deploy
+
+The app targets Vercel Hobby tier. Import the GitHub repo on vercel.com, set the
+env vars listed in `.env.example` for Production, and deploy. The `vercel.json`
+cron schedules `/api/cron/cleanup` daily at 03:00 UTC to prune expired rows.
+Vercel injects `Authorization: Bearer $CRON_SECRET` automatically.
+
+See `docs/superpowers/plans/2026-06-07-seatsignal-ship.md` Task 4 for the full
+deploy checklist including the WAF rate-limit rule.
+
+## Attribution
+
+Map tiles © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+Spot data sourced from the Overpass API under the
+[ODbL](https://opendatacommons.org/licenses/odbl/). Use of OSM/Overpass data is
+subject to the [OpenStreetMap Acceptable Use Policy](https://operations.osmfoundation.org/policies/api/).
+
+## License
+
+See `LICENSE`.
