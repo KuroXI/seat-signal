@@ -1,11 +1,11 @@
 "use client";
 
+import { useMap } from "@vis.gl/react-maplibre";
 import { useState } from "react";
-import { useMap } from "react-leaflet";
 import { useViewportStore } from "@/stores/viewport.store";
 
 export function RecenterButton({ onDenied }: { onDenied: () => void }) {
-  const map = useMap();
+  const { current: map } = useMap();
   const setUserCoords = useViewportStore((s) => s.setUserCoords);
   const [locating, setLocating] = useState(false);
 
@@ -20,7 +20,10 @@ export function RecenterButton({ onDenied }: { onDenied: () => void }) {
         setLocating(false);
         const coords = { lat: pos.coords.latitude, lon: pos.coords.longitude };
         setUserCoords(coords);
-        map.flyTo([coords.lat, coords.lon], Math.max(map.getZoom(), 15));
+        map?.flyTo({
+          center: [coords.lon, coords.lat],
+          zoom: Math.max(map.getZoom(), 15),
+        });
       },
       () => {
         setLocating(false);

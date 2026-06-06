@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleMarker, Tooltip } from "react-leaflet";
+import { Marker } from "@vis.gl/react-maplibre";
 import type { SpotWithStatusDTO } from "@/server/domain/spot.dto";
 
 const SEAT_COLORS: Record<string, string> = {
@@ -21,20 +21,21 @@ export function SpotMarker({
     ? (SEAT_COLORS[spot.status.seats] ?? NO_DATA)
     : NO_DATA;
   return (
-    <CircleMarker
-      center={[spot.lat, spot.lon]}
-      radius={9}
-      pathOptions={{
-        color: "#fffdf9",
-        weight: 2,
-        fillColor: color,
-        fillOpacity: 0.95,
+    <Marker
+      longitude={spot.lon}
+      latitude={spot.lat}
+      onClick={(e) => {
+        // Stop the click bubbling to the map (would deselect / pan).
+        e.originalEvent.stopPropagation();
+        onSelect(spot.id);
       }}
-      eventHandlers={{ click: () => onSelect(spot.id) }}
     >
-      <Tooltip direction="top" offset={[0, -8]}>
-        {spot.name}
-      </Tooltip>
-    </CircleMarker>
+      <div
+        data-testid="spot-marker"
+        title={spot.name}
+        className="h-[18px] w-[18px] cursor-pointer rounded-full border-2 border-white shadow-md"
+        style={{ backgroundColor: color }}
+      />
+    </Marker>
   );
 }
