@@ -1,5 +1,16 @@
-import { MIN_SPOT_ZOOM, VIEWPORT_SPOT_LIMIT } from "@/lib/constants";
-import { type Bbox, snapBboxToTileGrid, tileKeysForBbox } from "@/lib/geo";
+import { TRPCError } from "@trpc/server";
+import {
+  MAX_USER_SPOTS_PER_IP_PER_HOUR,
+  MIN_SPOT_ZOOM,
+  SPOT_DEDUPE_RADIUS_M,
+  VIEWPORT_SPOT_LIMIT,
+} from "@/lib/constants";
+import {
+  type Bbox,
+  haversineMeters,
+  snapBboxToTileGrid,
+  tileKeysForBbox,
+} from "@/lib/geo";
 import type { NewSpot, Report } from "@/server/db/schema";
 import { type SpotWithStatusDTO, toSpotDTO } from "@/server/domain/spot.dto";
 import { computeStatus } from "@/server/domain/status";
@@ -64,6 +75,61 @@ export class SpotService {
     const now = this.clock();
     const fresh = await this.reportRepo.findActiveForSpots([row.id], now);
     return toSpotDTO(row, computeStatus(fresh, now));
+  }
+
+  async addUserSpot(
+    input: {
+      name: string;
+      lat: number;
+      lon: number;
+      amenity: NewSpot["amenity"];
+    },
+    ipHash: string,
+  ): Promise<SpotWithStatusDTO> {
+    const now = this.clock();
+    const hourAgo = new Date(now.getTime() - 3_600_000);
+    if (
+      (await this.spotRepo.countUserSpotsForIpSince(ipHash, hourAgo)) >=
+      MAX_USER_SPOTS_PER_IP_PER_HOUR
+    ) {
+      throw new TRPCError({
+        code: "TOO_MANY_REQUESTS",
+        message: "Spot-adding limit reached — try again later",
+      });
+    }
+
+    // ~30m dedupe: scan a tiny bbox then verify with haversine.
+    const delta = 0.0006; // ~65m of latitude — generous superset of the 30m radius
+    const nearby = await this.spotRepo.findWithinBounds(
+      {
+        south: input.lat - delta,
+        west: input.lon - delta,
+        north: input.lat + delta,
+        east: input.lon + delta,
+      },
+      20,
+    );
+    const clash = nearby.find(
+      (s) =>
+        haversineMeters(s.lat, s.lon, input.lat, input.lon) <=
+        SPOT_DEDUPE_RADIUS_M,
+    );
+    if (clash) {
+      throw new TRPCError({
+        code: "CONFLICT",
+        message: `"${clash.name}" already exists right here`,
+      });
+    }
+
+    const row = await this.spotRepo.insertOne({
+      source: "user",
+      amenity: input.amenity,
+      name: input.name,
+      lat: input.lat,
+      lon: input.lon,
+      createdIpHash: ipHash,
+    });
+    return toSpotDTO(row, null);
   }
 
   /** Explicit client-triggered seeding with a 24h tile cache and graceful degrade. */

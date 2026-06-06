@@ -51,6 +51,8 @@ function makeService(overrides: {
     findById: vi.fn().mockResolvedValue(undefined),
     findWithinBounds: vi.fn().mockResolvedValue([]),
     upsertManyByOsmId: vi.fn().mockResolvedValue(0),
+    insertOne: vi.fn(),
+    countUserSpotsForIpSince: vi.fn().mockResolvedValue(0),
     ...overrides.spots,
   } as unknown as SpotRepository;
   const reportRepo = {
@@ -131,6 +133,34 @@ describe("SpotService.getById", () => {
     const dto = await service.getById(a.id);
     expect(dto?.name).toBe("Solo");
     expect(dto?.status?.reportCount).toBe(1);
+  });
+});
+
+describe("SpotService.addUserSpot", () => {
+  const ADD = { name: "My Study Nook", lat: 14.61, lon: 120.96, amenity: "cafe" as const };
+
+  it("inserts a user spot with the creator hash and returns a DTO", async () => {
+    const insertOne = vi.fn().mockResolvedValue(spot("cccccccc-cccc-4ccc-8ccc-cccccccccccc", "My Study Nook"));
+    const { service } = makeService({ spots: { insertOne } });
+    const dto = await service.addUserSpot(ADD, "ip-1");
+    expect(insertOne).toHaveBeenCalledWith(
+      expect.objectContaining({ source: "user", createdIpHash: "ip-1", name: "My Study Nook" }),
+    );
+    expect(dto.status).toBeNull();
+    expect(JSON.stringify(dto)).not.toContain("ip-1");
+  });
+
+  it("rejects when within 30m of an existing spot", async () => {
+    const existing = spot("dddddddd-dddd-4ddd-8ddd-dddddddddddd", "Existing");
+    existing.lat = ADD.lat;
+    existing.lon = ADD.lon;
+    const { service } = makeService({ spots: { findWithinBounds: vi.fn().mockResolvedValue([existing]) } });
+    await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({ code: "CONFLICT" });
+  });
+
+  it("enforces the hourly per-IP add cap", async () => {
+    const { service } = makeService({ spots: { countUserSpotsForIpSince: vi.fn().mockResolvedValue(3) } });
+    await expect(service.addUserSpot(ADD, "ip-1")).rejects.toMatchObject({ code: "TOO_MANY_REQUESTS" });
   });
 });
 
