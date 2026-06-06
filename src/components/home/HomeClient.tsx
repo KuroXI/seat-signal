@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import { MapWrapper } from "@/components/map/MapWrapper";
 import { SpotList } from "@/components/spots/SpotList";
@@ -16,10 +17,11 @@ export function HomeClient() {
     ? { lat: (bbox.south + bbox.north) / 2, lon: (bbox.west + bbox.east) / 2 }
     : null;
 
-  const onSelect = useCallback((id: string) => {
-    // detail page arrives in Plan 4; navigation is wired there
-    console.debug("spot selected:", id);
-  }, []);
+  const router = useRouter();
+  const onSelect = useCallback(
+    (id: string) => router.push(`/spot/${id}`),
+    [router],
+  );
 
   const list = (
     <SpotList
