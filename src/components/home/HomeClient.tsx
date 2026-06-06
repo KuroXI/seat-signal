@@ -1,0 +1,59 @@
+"use client";
+
+import { useCallback } from "react";
+import { MapWrapper } from "@/components/map/MapWrapper";
+import { SpotList } from "@/components/spots/SpotList";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { clientEnv } from "@/env.client";
+import { useViewportSpots } from "@/hooks/useViewportSpots";
+import { useViewportStore } from "@/stores/viewport.store";
+
+export function HomeClient() {
+  const { spots, isLoading, isError, seeding, zoomedOut } = useViewportSpots();
+  const bbox = useViewportStore((s) => s.bbox);
+  // list distances are measured from the viewport center until geolocation lands (Plan 4)
+  const origin = bbox
+    ? { lat: (bbox.south + bbox.north) / 2, lon: (bbox.west + bbox.east) / 2 }
+    : null;
+
+  const onSelect = useCallback((id: string) => {
+    // detail page arrives in Plan 4; navigation is wired there
+    console.debug("spot selected:", id);
+  }, []);
+
+  const list = (
+    <SpotList
+      spots={spots}
+      isLoading={isLoading}
+      isError={isError}
+      seeding={seeding}
+      zoomedOut={zoomedOut}
+      origin={origin}
+      onSelect={onSelect}
+    />
+  );
+
+  return (
+    <div className="relative h-dvh w-full overflow-hidden">
+      <div className="absolute inset-0">
+        <MapWrapper spots={spots} onSelectSpot={onSelect} />
+      </div>
+
+      {/* floating logo chip */}
+      <div className="absolute top-4 left-4 z-[1000] rounded-full border border-cafe-border bg-cafe-surface px-3 py-1.5 font-bold text-cafe-primary text-sm shadow-md">
+        ☕ {clientEnv.NEXT_PUBLIC_APP_NAME}
+      </div>
+
+      {/* desktop: floating list panel (user-validated layout B) */}
+      <div className="absolute top-4 right-4 bottom-4 z-[1000] hidden w-[360px] overflow-y-auto rounded-xl border border-cafe-border bg-cafe-surface/95 shadow-lg backdrop-blur lg:block">
+        <p className="px-4 pt-3 font-semibold text-cafe-muted text-xs uppercase tracking-wide">
+          {spots.length} spot{spots.length === 1 ? "" : "s"} nearby
+        </p>
+        {list}
+      </div>
+
+      {/* mobile: draggable bottom sheet (user-validated layout A) */}
+      <BottomSheet>{list}</BottomSheet>
+    </div>
+  );
+}
